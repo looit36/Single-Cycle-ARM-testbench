@@ -1,11 +1,12 @@
-// ---- Constrained-random programs (no UVM, deterministic LCG) ---------------
-// ALU (reg/imm, S random), LDR/STR with base R0=0, occasional BEQ skipping 1.
+// Random program generator using deterministic LCG
+
+// Generate 48+ random ALU, memory, and BEQ instructions; expect DUT to match reference model.
 task automatic t_random(input int idx, input logic [31:0] seed);
   logic [31:0] r;
-  int          rd, rn, rm, imm, b;
+  int          rd, rn, rm, imm;
   t_begin($sformatf("RANDOM_%0d", idx), "REQ-RANDOM,REQ-INTEG");
   rng_state = seed;
-  set_reg(0, 32'h0);
+  set_reg(0, 0);
   for (int k = 1; k < NREGS; k++) begin
     r = rnd();
     case (r[3:0])
@@ -24,21 +25,19 @@ task automatic t_random(input int idx, input logic [31:0] seed);
     rm  = rnd() % 15;
     imm = rnd() & 255;
     case (r[3:0])
-      4'd0, 4'd1:   emit(r[4] ? I_ADDS(rd, rn, rm)  : I_ADD(rd, rn, rm));
-      4'd2, 4'd3:   emit(r[4] ? I_SUBS(rd, rn, rm)  : I_SUB(rd, rn, rm));
-      4'd4:         emit(r[4] ? I_ANDS(rd, rn, rm)  : I_AND(rd, rn, rm));
-      4'd5:         emit(r[4] ? I_ORRS(rd, rn, rm)  : I_ORR(rd, rn, rm));
-      4'd6:         emit(r[4] ? I_ADDSI(rd, rn, imm) : I_ADDI(rd, rn, imm));
-      4'd7:         emit(r[4] ? I_SUBSI(rd, rn, imm) : I_SUBI(rd, rn, imm));
+      4'd0, 4'd1:   if (r[4]) emit(I_ADDS (rd, rn, rm));  else emit(I_ADD (rd, rn, rm));
+      4'd2, 4'd3:   if (r[4]) emit(I_SUBS (rd, rn, rm));  else emit(I_SUB (rd, rn, rm));
+      4'd4:         if (r[4]) emit(I_ANDS (rd, rn, rm));  else emit(I_AND (rd, rn, rm));
+      4'd5:         if (r[4]) emit(I_ORRS (rd, rn, rm));  else emit(I_ORR (rd, rn, rm));
+      4'd6:         if (r[4]) emit(I_ADDSI(rd, rn, imm)); else emit(I_ADDI(rd, rn, imm));
+      4'd7:         if (r[4]) emit(I_SUBSI(rd, rn, imm)); else emit(I_SUBI(rd, rn, imm));
       4'd8:         emit(I_ANDI(rd, rn, imm));
       4'd9:         emit(I_ORRI(rd, rn, imm));
       4'd10, 4'd11: emit(I_STR(rd, 0, 4 * (rnd() % 64)));
       4'd12, 4'd13: emit(I_LDR(rd, 0, 4 * (rnd() % 64)));
       default: begin
-        // BEQ over the next (random ALU) instruction: taken iff Z=1
-        b = cur_n; emit(I_BEQ(0));
+        emit(I_BEQ(0));             // skip next instruction if Z=1
         emit(I_ADDSI(rd, rn, imm));
-        patch_beq(b, cur_n);
       end
     endcase
   end

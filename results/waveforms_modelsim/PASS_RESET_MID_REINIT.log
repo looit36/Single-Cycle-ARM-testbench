@@ -1,0 +1,139 @@
+# vsim -voptargs="+acc" -l ../results/waveforms_modelsim/PASS_RESET_MID_REINIT.log "+TEST=RESET_MID_REINIT" "+PREFIX=../results/waveforms_modelsim/PASS_RESET_MID_REINIT_" work.tb_top 
+# Start time: 23:05:08 on Dec 02,2026
+# Loading sv_std.std
+# Loading work.tb_pkg
+# Loading work.tb_top
+# Loading work.top
+# Loading work.arm
+# Loading work.controller
+# Loading work.decoder
+# Loading work.condlogic
+# Loading work.flopenr
+# Loading work.condcheck
+# Loading work.datapath
+# Loading work.mux2
+# Loading work.flopr
+# Loading work.adder
+# Loading work.regfile
+# Loading work.extend
+# Loading work.alu
+# Loading work.imem
+# Loading work.dmem
+# Loading work.driver
+# Loading work.monitor
+# Loading work.reference_model
+# Loading work.scoreboard
+# Loading work.coverage
+# [TB ] ARM single-cycle verification started, 24 tests available, filter='RESET_MID_REINIT'
+# 
+# [DRV] ===== TEST 22: RESET_MID_REINIT  (REQ-RESET,REQ-SEQ) | 7 instructions, reset_after=4 reinit=1 =====
+# [DRV]    0: e0811002  ADD R1, R1, R2
+# [DRV]    1: e0813001  ADD R3, R1, R1
+# [DRV]    2: e0432001  SUB R2, R3, R1
+# [DRV]    3: e5803010  STR R3, [R0, #16]
+# [DRV]    4: e0834002  ADD R4, R3, R2
+# [DRV]    5: e5905010  LDR R5, [R0, #16]
+# [DRV]    6: e1856004  ORR R6, R5, R4
+# [DRV] reset released, PC=00000000, state loaded -> run
+# [MON] t=40000 cyc=1 PC=00000000 INSTR=e0811002  ADD R1, R1, R2             | RegWr=1 R1<=00000003 | MemWr=0 MemRd=0 ALU/Addr=00000003 WD=00000002 RD=00000000 | PCnext=00000004 PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=1 PC=00000000 ADD R1, R1, R2
+# [MON] t=50000 cyc=2 PC=00000004 INSTR=e0813001  ADD R3, R1, R1             | RegWr=1 R3<=00000006 | MemWr=0 MemRd=0 ALU/Addr=00000006 WD=00000003 RD=00000000 | PCnext=00000008 PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=2 PC=00000004 ADD R3, R1, R1
+# [MON] t=60000 cyc=3 PC=00000008 INSTR=e0432001  SUB R2, R3, R1             | RegWr=1 R2<=00000003 | MemWr=0 MemRd=0 ALU/Addr=00000003 WD=00000003 RD=00000000 | PCnext=0000000c PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=3 PC=00000008 SUB R2, R3, R1
+# [MON] t=70000 cyc=4 PC=0000000c INSTR=e5803010  STR R3, [R0, #16]          | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=00000010 WD=00000006 RD=00000000 | PCnext=00000010 PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=4 PC=0000000c STR R3, [R0, #16]
+# [DRV] t=76000 applying reset pulse after 4 executed instructions
+# [DRV] registers and data memory re-initialised
+# [MON] t=80000 cyc=5 PC=00000000 INSTR=e0811002  ADD R1, R1, R2             | RegWr=1 R1<=00000003 | MemWr=0 MemRd=0 ALU/Addr=00000003 WD=00000002 RD=00000000 | PCnext=00000004 PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=5 PC=00000000 ADD R1, R1, R2
+# [MON] t=90000 cyc=6 PC=00000004 INSTR=e0813001  ADD R3, R1, R1             | RegWr=1 R3<=00000006 | MemWr=0 MemRd=0 ALU/Addr=00000006 WD=00000003 RD=00000000 | PCnext=00000008 PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=6 PC=00000004 ADD R3, R1, R1
+# [MON] t=100000 cyc=7 PC=00000008 INSTR=e0432001  SUB R2, R3, R1             | RegWr=1 R2<=00000003 | MemWr=0 MemRd=0 ALU/Addr=00000003 WD=00000003 RD=00000000 | PCnext=0000000c PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=7 PC=00000008 SUB R2, R3, R1
+# [MON] t=110000 cyc=8 PC=0000000c INSTR=e5803010  STR R3, [R0, #16]          | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=00000010 WD=00000006 RD=00000000 | PCnext=00000010 PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=8 PC=0000000c STR R3, [R0, #16]
+# [MON] t=120000 cyc=9 PC=00000010 INSTR=e0834002  ADD R4, R3, R2             | RegWr=1 R4<=00000009 | MemWr=0 MemRd=0 ALU/Addr=00000009 WD=00000003 RD=00000000 | PCnext=00000014 PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=9 PC=00000010 ADD R4, R3, R2
+# [MON] t=130000 cyc=10 PC=00000014 INSTR=e5905010  LDR R5, [R0, #16]          | RegWr=1 R5<=00000006 | MemWr=0 MemRd=1 ALU/Addr=00000010 WD=00000000 RD=00000006 | PCnext=00000018 PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=10 PC=00000014 LDR R5, [R0, #16]
+# [MON] t=140000 cyc=11 PC=00000018 INSTR=e1856004  ORR R6, R5, R4             | RegWr=1 R6<=0000000f | MemWr=0 MemRd=0 ALU/Addr=0000000f WD=00000009 RD=00000000 | PCnext=0000001c PCSrc=0 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=11 PC=00000018 ORR R6, R5, R4
+# [MON] t=150000 cyc=12 PC=0000001c INSTR=eafffffe  B . (halt)                 | RegWr=0 - | MemWr=0 MemRd=0 ALU/Addr=0000001c WD=00000000 RD=00000000 | PCnext=0000001c PCSrc=1 NZCV=0000
+# [SB ] PASS   RESET_MID_REINIT cyc=12 PC=0000001c B . (halt)
+# [SB ] --- final state comparison of RESET_MID_REINIT ---
+# [SB ] final DUT regs: R0=00000000 R1=00000003 R2=00000003 R3=00000006 R4=00000009 R5=00000006 R6=0000000f R7=00000000
+# [SB ] final DUT regs: R8=00000000 R9=00000000 R10=00000000 R11=00000000 R12=00000000 R13=00000000 R14=00000000  PC=0000001c NZCV=0000
+# [SB ] TEST RESET_MID_REINIT             : PASS  (cycles=12 checks=1137 errors=0)
+# 
+# ==================== TEST SUMMARY ====================
+# Test                           Result   Cycles  Checks  Errors
+# RESET_MID_REINIT               PASS         12    1137       0
+# ------------------------------------------------------
+# Tests run=1  passed=1  failed=0   | checks=1137  pass=1137  fail=0
+# VERIFICATION RESULT: PASS
+# ======================================================
+# 
+# ==================== COVERAGE SUMMARY ====================
+# [COV] Instruction coverage: 5 / 7
+# [COV] [PASS] ADD                                            hits=5 (min 1)
+# [COV] [PASS] SUB                                            hits=2 (min 1)
+# [COV] [MISS] AND                                            hits=0 (min 1)
+# [COV] [PASS] ORR                                            hits=1 (min 1)
+# [COV] [PASS] LDR                                            hits=1 (min 1)
+# [COV] [PASS] STR                                            hits=2 (min 1)
+# [COV] [MISS] BEQ (taken + not taken)                        hits=0 (min 1)
+# [COV] [PASS] register-operand form                          hits=8 (min 1)
+# [COV] [MISS] immediate-operand form                         hits=0 (min 1)
+# [COV] [MISS] S-bit (flag update) form                       hits=0 (min 1)
+# [COV] [MISS] BEQ taken                                      hits=0 (min 1)
+# [COV] [MISS] BEQ not-taken                                  hits=0 (min 1)
+# [COV] [MISS] BEQ taken forward                              hits=0 (min 1)
+# [COV] [MISS] BEQ taken forward, far (>3 instr)              hits=0 (min 1)
+# [COV] [MISS] BEQ taken backward                             hits=0 (min 1)
+# [COV] [PASS] B always (loop / halt)                         hits=1 (min 1)
+# [COV] [PASS] LDR executed                                   hits=1 (min 1)
+# [COV] [PASS] STR executed                                   hits=2 (min 1)
+# [COV] [MISS] distinct words read (of 64)                    hits=1 (min 2)
+# [COV] [MISS] distinct words written (of 64)                 hits=1 (min 2)
+# [COV] [MISS] first word (addr 0x00) accessed                hits=0 (min 1)
+# [COV] [MISS] last word (addr 0xFC) accessed                 hits=0 (min 1)
+# [COV] [MISS] LDR data = 0x00000000                          hits=0 (min 1)
+# [COV] [MISS] LDR data = 0xFFFFFFFF                          hits=0 (min 1)
+# [COV] [MISS] LDR data = alternating bits                    hits=0 (min 1)
+# [COV] [PASS] LDR data = other                               hits=1 (min 1)
+# [COV] [MISS] STR data = 0x00000000                          hits=0 (min 1)
+# [COV] [MISS] STR data = 0xFFFFFFFF                          hits=0 (min 1)
+# [COV] [MISS] STR data = alternating bits                    hits=0 (min 1)
+# [COV] [PASS] STR data = other                               hits=2 (min 1)
+# [COV] [PASS] STR over an already written word               hits=1 (min 1)
+# [COV] [PASS] LDR after STR to same word                     hits=1 (min 1)
+# [COV] [MISS] operand A = 0                                  hits=0 (min 1)
+# [COV] [MISS] operand B = 0                                  hits=0 (min 1)
+# [COV] [MISS] both operands = 0                              hits=0 (min 1)
+# [COV] [PASS] operands equal                                 hits=2 (min 1)
+# [COV] [PASS] operands different                             hits=6 (min 1)
+# [COV] [MISS] operand = 0xFFFFFFFF (A)                       hits=0 (min 1)
+# [COV] [MISS] operand = 0xFFFFFFFF (B)                       hits=0 (min 1)
+# [COV] [MISS] operand = 0xAAAAAAAA/0x55555555                hits=0 (min 1)
+# [COV] [MISS] exactly one operand zero                       hits=0 (min 1)
+# [COV] [MISS] operand with MSB set (negative)                hits=0 (min 1)
+# [COV] [PASS] ADD/SUB carry flag = 1                         hits=2 (min 1)
+# [COV] [MISS] ADD/SUB overflow flag = 1                      hits=0 (min 1)
+# [COV] [MISS] result = 0                                     hits=0 (min 1)
+# [COV] [MISS] result negative                                hits=0 (min 1)
+# [COV] [MISS] programs executing all 7 instruction types     hits=0 (min 1)
+# [COV] [PASS] RAW dependency (result used by next instr)     hits=5 (min 1)
+# [COV] [PASS] reset pulses applied during a run              hits=1 (min 1)
+# [COV] integration programs:
+# ==========================================================
+# [TB ] simulation finished at 166000, 12 instructions executed
+# ** Note: $finish    : ../tb/tb_top.sv(72)
+#    Time: 166 ns  Iteration: 0  Instance: /tb_top
+# Break in Module tb_top at ../tb/tb_top.sv line 72
+# .main_pane.wave.interior.cs.body.pw.wf
+# 0
+# file175d8db0
+# 0 ps
+# 174300 ps
+# file17591fb8

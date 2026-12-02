@@ -1,0 +1,141 @@
+# vsim -voptargs="+acc" -l ../results/waveforms_modelsim/FAIL_BUG_BRANCH_NO_SHIFT.log "+TEST=BRANCH_BEQ_TAKEN" "+PREFIX=../results/waveforms_modelsim/FAIL_BUG_BRANCH_NO_SHIFT_" work.tb_top 
+# Start time: 23:06:59 on Dec 02,2026
+# Loading sv_std.std
+# Loading work.tb_pkg
+# Loading work.tb_top
+# Loading work.top
+# Loading work.arm
+# Loading work.controller
+# Loading work.decoder
+# Loading work.condlogic
+# Loading work.flopenr
+# Loading work.condcheck
+# Loading work.datapath
+# Loading work.mux2
+# Loading work.flopr
+# Loading work.adder
+# Loading work.regfile
+# Loading work.extend
+# Loading work.alu
+# Loading work.imem
+# Loading work.dmem
+# Loading work.driver
+# Loading work.monitor
+# Loading work.reference_model
+# Loading work.scoreboard
+# Loading work.coverage
+# [TB ] ARM single-cycle verification started, 24 tests available, filter='BRANCH_BEQ_TAKEN'
+# 
+# [DRV] ===== TEST 10: BRANCH_BEQ_TAKEN  (REQ-BEQ,REQ-TAKEN,REQ-PC) | 10 instructions, reset_after=-1 reinit=0 =====
+# [DRV]    0: e0514002  SUBS R4, R1, R2
+# [DRV]    1: 0a000000  BEQ 0 (PC+8+4*0)
+# [DRV]    2: e28cc001  ADD R12, R12, #1
+# [DRV]    3: e0815002  ADD R5, R1, R2
+# [DRV]    4: 0a000003  BEQ 3 (PC+8+4*3)
+# [DRV]    5: e28cc001  ADD R12, R12, #1
+# [DRV]    6: e28cc001  ADD R12, R12, #1
+# [DRV]    7: e28cc001  ADD R12, R12, #1
+# [DRV]    8: e28cc001  ADD R12, R12, #1
+# [DRV]    9: e0836001  ADD R6, R3, R1
+# [DRV] reset released, PC=00000000, state loaded -> run
+# [MON] t=40000 cyc=1 PC=00000000 INSTR=e0514002  SUBS R4, R1, R2            | RegWr=1 R4<=00000000 | MemWr=0 MemRd=0 ALU/Addr=00000000 WD=00000005 RD=00000000 | PCnext=00000004 PCSrc=0 NZCV=0000
+# [SB ] PASS   BRANCH_BEQ_TAKEN cyc=1 PC=00000000 SUBS R4, R1, R2
+# [MON] t=50000 cyc=2 PC=00000004 INSTR=0a000000  BEQ 0 (PC+8+4*0)           | RegWr=0 - | MemWr=0 MemRd=0 ALU/Addr=0000000c WD=00000000 RD=00000000 | PCnext=0000000c PCSrc=1 NZCV=0110
+# [SB ] PASS   BRANCH_BEQ_TAKEN cyc=2 PC=00000004 BEQ 0 (PC+8+4*0)
+# [MON] t=60000 cyc=3 PC=0000000c INSTR=e0815002  ADD R5, R1, R2             | RegWr=1 R5<=0000000a | MemWr=0 MemRd=0 ALU/Addr=0000000a WD=00000005 RD=00000000 | PCnext=00000010 PCSrc=0 NZCV=0110
+# [SB ] PASS   BRANCH_BEQ_TAKEN cyc=3 PC=0000000c ADD R5, R1, R2
+# [MON] t=70000 cyc=4 PC=00000010 INSTR=0a000003  BEQ 3 (PC+8+4*3)           | RegWr=0 - | MemWr=0 MemRd=0 ALU/Addr=0000001b WD=00000007 RD=00000000 | PCnext=0000001b PCSrc=1 NZCV=0110
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=4 PC=00000010  NextPC : DUT=0000001b  EXPECTED=00000024
+# [SB ] FAIL   BRANCH_BEQ_TAKEN cyc=4 PC=00000010 BEQ 3 (PC+8+4*3)  (1 mismatches)
+# [MON] t=80000 cyc=5 PC=0000001b INSTR=e28cc001  ADD R12, R12, #1           | RegWr=1 R12<=00000001 | MemWr=0 MemRd=0 ALU/Addr=00000001 WD=00000005 RD=00000000 | PCnext=0000001f PCSrc=0 NZCV=0110
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  PC : DUT=0000001b  EXPECTED=00000024
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  INSTR : DUT=e28cc001  EXPECTED=e0836001
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  RegWrite.addr : DUT=0000000c  EXPECTED=00000006
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  RegWrite.data : DUT=00000001  EXPECTED=0000000c
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  NextPC : DUT=0000001f  EXPECTED=00000028
+# [SB ] FAIL   BRANCH_BEQ_TAKEN cyc=5 PC=00000024 ADD R6, R3, R1  (5 mismatches)
+# [MON] t=90000 cyc=6 PC=0000001f INSTR=e28cc001  ADD R12, R12, #1           | RegWr=1 R12<=00000002 | MemWr=0 MemRd=0 ALU/Addr=00000002 WD=00000005 RD=00000000 | PCnext=00000023 PCSrc=0 NZCV=0110
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=6 PC=00000028  PC : DUT=0000001f  EXPECTED=00000028
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=6 PC=00000028  INSTR : DUT=e28cc001  EXPECTED=eafffffe
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=6 PC=00000028  R6(state) : DUT=00000000  EXPECTED=0000000c
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=6 PC=00000028  R12(state) : DUT=00000001  EXPECTED=00000000
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=6 PC=00000028  RegWrite : DUT=00000001  EXPECTED=00000000
+# [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=6 PC=00000028  NextPC : DUT=00000023  EXPECTED=00000028
+# [SB ] FAIL   BRANCH_BEQ_TAKEN cyc=6 PC=00000028 B . (halt)  (6 mismatches)
+# [SB ] --- final state comparison of BRANCH_BEQ_TAKEN ---
+# [SB ] final DUT regs: R0=00000000 R1=00000005 R2=00000005 R3=00000007 R4=00000000 R5=0000000a R6=00000000 R7=00000000
+# [SB ] final DUT regs: R8=00000000 R9=00000000 R10=00000000 R11=00000000 R12=00000003 R13=00000000 R14=00000000  PC=00000027 NZCV=0110
+# [SB ] ... further errors of this test are counted but not printed
+# [SB ] TEST BRANCH_BEQ_TAKEN             : FAIL  (cycles=6 checks=603 errors=15)
+# 
+# ==================== TEST SUMMARY ====================
+# Test                           Result   Cycles  Checks  Errors
+# BRANCH_BEQ_TAKEN               FAIL          6     603      15
+# ------------------------------------------------------
+# Tests run=1  passed=0  failed=1   | checks=603  pass=588  fail=15
+# VERIFICATION RESULT: FAIL
+# ======================================================
+# 
+# ==================== COVERAGE SUMMARY ====================
+# [COV] Instruction coverage: 3 / 7
+# [COV] [PASS] ADD                                            hits=2 (min 1)
+# [COV] [PASS] SUB                                            hits=1 (min 1)
+# [COV] [MISS] AND                                            hits=0 (min 1)
+# [COV] [MISS] ORR                                            hits=0 (min 1)
+# [COV] [MISS] LDR                                            hits=0 (min 1)
+# [COV] [MISS] STR                                            hits=0 (min 1)
+# [COV] [PASS] BEQ (taken + not taken)                        hits=2 (min 1)
+# [COV] [PASS] register-operand form                          hits=3 (min 1)
+# [COV] [MISS] immediate-operand form                         hits=0 (min 1)
+# [COV] [PASS] S-bit (flag update) form                       hits=1 (min 1)
+# [COV] [PASS] BEQ taken                                      hits=2 (min 1)
+# [COV] [MISS] BEQ not-taken                                  hits=0 (min 1)
+# [COV] [PASS] BEQ taken forward                              hits=2 (min 1)
+# [COV] [PASS] BEQ taken forward, far (>3 instr)              hits=1 (min 1)
+# [COV] [MISS] BEQ taken backward                             hits=0 (min 1)
+# [COV] [PASS] B always (loop / halt)                         hits=1 (min 1)
+# [COV] [MISS] LDR executed                                   hits=0 (min 1)
+# [COV] [MISS] STR executed                                   hits=0 (min 1)
+# [COV] [MISS] distinct words read (of 64)                    hits=0 (min 2)
+# [COV] [MISS] distinct words written (of 64)                 hits=0 (min 2)
+# [COV] [MISS] first word (addr 0x00) accessed                hits=0 (min 1)
+# [COV] [MISS] last word (addr 0xFC) accessed                 hits=0 (min 1)
+# [COV] [MISS] LDR data = 0x00000000                          hits=0 (min 1)
+# [COV] [MISS] LDR data = 0xFFFFFFFF                          hits=0 (min 1)
+# [COV] [MISS] LDR data = alternating bits                    hits=0 (min 1)
+# [COV] [MISS] LDR data = other                               hits=0 (min 1)
+# [COV] [MISS] STR data = 0x00000000                          hits=0 (min 1)
+# [COV] [MISS] STR data = 0xFFFFFFFF                          hits=0 (min 1)
+# [COV] [MISS] STR data = alternating bits                    hits=0 (min 1)
+# [COV] [MISS] STR data = other                               hits=0 (min 1)
+# [COV] [MISS] STR over an already written word               hits=0 (min 1)
+# [COV] [MISS] LDR after STR to same word                     hits=0 (min 1)
+# [COV] [MISS] operand A = 0                                  hits=0 (min 1)
+# [COV] [MISS] operand B = 0                                  hits=0 (min 1)
+# [COV] [MISS] both operands = 0                              hits=0 (min 1)
+# [COV] [PASS] operands equal                                 hits=2 (min 1)
+# [COV] [PASS] operands different                             hits=1 (min 1)
+# [COV] [MISS] operand = 0xFFFFFFFF (A)                       hits=0 (min 1)
+# [COV] [MISS] operand = 0xFFFFFFFF (B)                       hits=0 (min 1)
+# [COV] [MISS] operand = 0xAAAAAAAA/0x55555555                hits=0 (min 1)
+# [COV] [MISS] exactly one operand zero                       hits=0 (min 1)
+# [COV] [MISS] operand with MSB set (negative)                hits=0 (min 1)
+# [COV] [PASS] ADD/SUB carry flag = 1                         hits=1 (min 1)
+# [COV] [MISS] ADD/SUB overflow flag = 1                      hits=0 (min 1)
+# [COV] [PASS] result = 0                                     hits=1 (min 1)
+# [COV] [MISS] result negative                                hits=0 (min 1)
+# [COV] [MISS] programs executing all 7 instruction types     hits=0 (min 1)
+# [COV] [MISS] RAW dependency (result used by next instr)     hits=0 (min 1)
+# [COV] [MISS] reset pulses applied during a run              hits=0 (min 1)
+# [COV] integration programs:
+# ==========================================================
+# [TB ] simulation finished at 106000, 6 instructions executed
+# ** Note: $finish    : ../tb/tb_top.sv(72)
+#    Time: 106 ns  Iteration: 0  Instance: /tb_top
+# Break in Module tb_top at ../tb/tb_top.sv line 72
+# .main_pane.wave.interior.cs.body.pw.wf
+# 0
+# file17571878
+# 0 ps
+# 111300 ps
+# file17583898

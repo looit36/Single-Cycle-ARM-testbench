@@ -1,0 +1,150 @@
+# vsim -voptargs="+acc" -l ../results/waveforms_modelsim/PASS_MEM_ST_OVERWRITE_READBACK.log "+TEST=MEM_ST_OVERWRITE_READBACK" "+PREFIX=../results/waveforms_modelsim/PASS_MEM_ST_OVERWRITE_READBACK_" work.tb_top 
+# Start time: 23:03:14 on Dec 02,2026
+# Loading sv_std.std
+# Loading work.tb_pkg
+# Loading work.tb_top
+# Loading work.top
+# Loading work.arm
+# Loading work.controller
+# Loading work.decoder
+# Loading work.condlogic
+# Loading work.flopenr
+# Loading work.condcheck
+# Loading work.datapath
+# Loading work.mux2
+# Loading work.flopr
+# Loading work.adder
+# Loading work.regfile
+# Loading work.extend
+# Loading work.alu
+# Loading work.imem
+# Loading work.dmem
+# Loading work.driver
+# Loading work.monitor
+# Loading work.reference_model
+# Loading work.scoreboard
+# Loading work.coverage
+# [TB ] ARM single-cycle verification started, 24 tests available, filter='MEM_ST_OVERWRITE_READBACK'
+# 
+# [DRV] ===== TEST 8: MEM_ST_OVERWRITE_READBACK  (REQ-STR,REQ-LDR,REQ-OVERWRITE) | 14 instructions, reset_after=-1 reinit=0 =====
+# [DRV]    0: e5801000  STR R1, [R0, #0]
+# [DRV]    1: e5802004  STR R2, [R0, #4]
+# [DRV]    2: e5803008  STR R3, [R0, #8]
+# [DRV]    3: e580400c  STR R4, [R0, #12]
+# [DRV]    4: e58a5000  STR R5, [R10, #0]
+# [DRV]    5: e5907000  LDR R7, [R0, #0]
+# [DRV]    6: e5908004  LDR R8, [R0, #4]
+# [DRV]    7: e5806000  STR R6, [R0, #0]
+# [DRV]    8: e5805004  STR R5, [R0, #4]
+# [DRV]    9: e5909000  LDR R9, [R0, #0]
+# [DRV]   10: e590b004  LDR R11, [R0, #4]
+# [DRV]   11: e590c00c  LDR R12, [R0, #12]
+# [DRV]   12: e59ad000  LDR R13, [R10, #0]
+# [DRV]   13: e590e008  LDR R14, [R0, #8]
+# [DRV] reset released, PC=00000000, state loaded -> run
+# [MON] t=40000 cyc=1 PC=00000000 INSTR=e5801000  STR R1, [R0, #0]           | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=00000000 WD=11111111 RD=a5a50000 | PCnext=00000004 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=1 PC=00000000 STR R1, [R0, #0]
+# [MON] t=50000 cyc=2 PC=00000004 INSTR=e5802004  STR R2, [R0, #4]           | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=00000004 WD=22222222 RD=a5a50001 | PCnext=00000008 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=2 PC=00000004 STR R2, [R0, #4]
+# [MON] t=60000 cyc=3 PC=00000008 INSTR=e5803008  STR R3, [R0, #8]           | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=00000008 WD=ffffffff RD=a5a50002 | PCnext=0000000c PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=3 PC=00000008 STR R3, [R0, #8]
+# [MON] t=70000 cyc=4 PC=0000000c INSTR=e580400c  STR R4, [R0, #12]          | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=0000000c WD=00000000 RD=a5a50003 | PCnext=00000010 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=4 PC=0000000c STR R4, [R0, #12]
+# [MON] t=80000 cyc=5 PC=00000010 INSTR=e58a5000  STR R5, [R10, #0]          | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=00000020 WD=aaaaaaaa RD=a5a50008 | PCnext=00000014 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=5 PC=00000010 STR R5, [R10, #0]
+# [MON] t=90000 cyc=6 PC=00000014 INSTR=e5907000  LDR R7, [R0, #0]           | RegWr=1 R7<=11111111 | MemWr=0 MemRd=1 ALU/Addr=00000000 WD=00000000 RD=11111111 | PCnext=00000018 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=6 PC=00000014 LDR R7, [R0, #0]
+# [MON] t=100000 cyc=7 PC=00000018 INSTR=e5908004  LDR R8, [R0, #4]           | RegWr=1 R8<=22222222 | MemWr=0 MemRd=1 ALU/Addr=00000004 WD=00000000 RD=22222222 | PCnext=0000001c PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=7 PC=00000018 LDR R8, [R0, #4]
+# [MON] t=110000 cyc=8 PC=0000001c INSTR=e5806000  STR R6, [R0, #0]           | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=00000000 WD=55555555 RD=11111111 | PCnext=00000020 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=8 PC=0000001c STR R6, [R0, #0]
+# [MON] t=120000 cyc=9 PC=00000020 INSTR=e5805004  STR R5, [R0, #4]           | RegWr=0 - | MemWr=1 MemRd=0 ALU/Addr=00000004 WD=aaaaaaaa RD=22222222 | PCnext=00000024 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=9 PC=00000020 STR R5, [R0, #4]
+# [MON] t=130000 cyc=10 PC=00000024 INSTR=e5909000  LDR R9, [R0, #0]           | RegWr=1 R9<=55555555 | MemWr=0 MemRd=1 ALU/Addr=00000000 WD=00000000 RD=55555555 | PCnext=00000028 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=10 PC=00000024 LDR R9, [R0, #0]
+# [MON] t=140000 cyc=11 PC=00000028 INSTR=e590b004  LDR R11, [R0, #4]          | RegWr=1 R11<=aaaaaaaa | MemWr=0 MemRd=1 ALU/Addr=00000004 WD=00000000 RD=aaaaaaaa | PCnext=0000002c PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=11 PC=00000028 LDR R11, [R0, #4]
+# [MON] t=150000 cyc=12 PC=0000002c INSTR=e590c00c  LDR R12, [R0, #12]         | RegWr=1 R12<=00000000 | MemWr=0 MemRd=1 ALU/Addr=0000000c WD=00000000 RD=00000000 | PCnext=00000030 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=12 PC=0000002c LDR R12, [R0, #12]
+# [MON] t=160000 cyc=13 PC=00000030 INSTR=e59ad000  LDR R13, [R10, #0]         | RegWr=1 R13<=aaaaaaaa | MemWr=0 MemRd=1 ALU/Addr=00000020 WD=00000000 RD=aaaaaaaa | PCnext=00000034 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=13 PC=00000030 LDR R13, [R10, #0]
+# [MON] t=170000 cyc=14 PC=00000034 INSTR=e590e008  LDR R14, [R0, #8]          | RegWr=1 R14<=ffffffff | MemWr=0 MemRd=1 ALU/Addr=00000008 WD=22222222 RD=ffffffff | PCnext=00000038 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=14 PC=00000034 LDR R14, [R0, #8]
+# [MON] t=180000 cyc=15 PC=00000038 INSTR=eafffffe  B . (halt)                 | RegWr=0 - | MemWr=0 MemRd=0 ALU/Addr=00000038 WD=ffffffff RD=a5a5000e | PCnext=00000038 PCSrc=1 NZCV=0000
+# [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=15 PC=00000038 B . (halt)
+# [SB ] --- final state comparison of MEM_ST_OVERWRITE_READBACK ---
+# [SB ] final DUT regs: R0=00000000 R1=11111111 R2=22222222 R3=ffffffff R4=00000000 R5=aaaaaaaa R6=55555555 R7=11111111
+# [SB ] final DUT regs: R8=22222222 R9=55555555 R10=00000020 R11=aaaaaaaa R12=00000000 R13=aaaaaaaa R14=ffffffff  PC=00000038 NZCV=0000
+# [SB ] TEST MEM_ST_OVERWRITE_READBACK    : PASS  (cycles=15 checks=1413 errors=0)
+# 
+# ==================== TEST SUMMARY ====================
+# Test                           Result   Cycles  Checks  Errors
+# MEM_ST_OVERWRITE_READBACK      PASS         15    1413       0
+# ------------------------------------------------------
+# Tests run=1  passed=1  failed=0   | checks=1413  pass=1413  fail=0
+# VERIFICATION RESULT: PASS
+# ======================================================
+# 
+# ==================== COVERAGE SUMMARY ====================
+# [COV] Instruction coverage: 2 / 7
+# [COV] [MISS] ADD                                            hits=0 (min 1)
+# [COV] [MISS] SUB                                            hits=0 (min 1)
+# [COV] [MISS] AND                                            hits=0 (min 1)
+# [COV] [MISS] ORR                                            hits=0 (min 1)
+# [COV] [PASS] LDR                                            hits=7 (min 1)
+# [COV] [PASS] STR                                            hits=7 (min 1)
+# [COV] [MISS] BEQ (taken + not taken)                        hits=0 (min 1)
+# [COV] [MISS] register-operand form                          hits=0 (min 1)
+# [COV] [MISS] immediate-operand form                         hits=0 (min 1)
+# [COV] [MISS] S-bit (flag update) form                       hits=0 (min 1)
+# [COV] [MISS] BEQ taken                                      hits=0 (min 1)
+# [COV] [MISS] BEQ not-taken                                  hits=0 (min 1)
+# [COV] [MISS] BEQ taken forward                              hits=0 (min 1)
+# [COV] [MISS] BEQ taken forward, far (>3 instr)              hits=0 (min 1)
+# [COV] [MISS] BEQ taken backward                             hits=0 (min 1)
+# [COV] [PASS] B always (loop / halt)                         hits=1 (min 1)
+# [COV] [PASS] LDR executed                                   hits=7 (min 1)
+# [COV] [PASS] STR executed                                   hits=7 (min 1)
+# [COV] [PASS] distinct words read (of 64)                    hits=5 (min 2)
+# [COV] [PASS] distinct words written (of 64)                 hits=5 (min 2)
+# [COV] [PASS] first word (addr 0x00) accessed                hits=4 (min 1)
+# [COV] [MISS] last word (addr 0xFC) accessed                 hits=0 (min 1)
+# [COV] [PASS] LDR data = 0x00000000                          hits=1 (min 1)
+# [COV] [PASS] LDR data = 0xFFFFFFFF                          hits=1 (min 1)
+# [COV] [PASS] LDR data = alternating bits                    hits=3 (min 1)
+# [COV] [PASS] LDR data = other                               hits=2 (min 1)
+# [COV] [PASS] STR data = 0x00000000                          hits=1 (min 1)
+# [COV] [PASS] STR data = 0xFFFFFFFF                          hits=1 (min 1)
+# [COV] [PASS] STR data = alternating bits                    hits=3 (min 1)
+# [COV] [PASS] STR data = other                               hits=2 (min 1)
+# [COV] [PASS] STR over an already written word               hits=2 (min 1)
+# [COV] [PASS] LDR after STR to same word                     hits=7 (min 1)
+# [COV] [MISS] operand A = 0                                  hits=0 (min 1)
+# [COV] [MISS] operand B = 0                                  hits=0 (min 1)
+# [COV] [MISS] both operands = 0                              hits=0 (min 1)
+# [COV] [MISS] operands equal                                 hits=0 (min 1)
+# [COV] [MISS] operands different                             hits=0 (min 1)
+# [COV] [MISS] operand = 0xFFFFFFFF (A)                       hits=0 (min 1)
+# [COV] [MISS] operand = 0xFFFFFFFF (B)                       hits=0 (min 1)
+# [COV] [MISS] operand = 0xAAAAAAAA/0x55555555                hits=0 (min 1)
+# [COV] [MISS] exactly one operand zero                       hits=0 (min 1)
+# [COV] [MISS] operand with MSB set (negative)                hits=0 (min 1)
+# [COV] [MISS] ADD/SUB carry flag = 1                         hits=0 (min 1)
+# [COV] [MISS] ADD/SUB overflow flag = 1                      hits=0 (min 1)
+# [COV] [MISS] result = 0                                     hits=0 (min 1)
+# [COV] [MISS] result negative                                hits=0 (min 1)
+# [COV] [MISS] programs executing all 7 instruction types     hits=0 (min 1)
+# [COV] [MISS] RAW dependency (result used by next instr)     hits=0 (min 1)
+# [COV] [MISS] reset pulses applied during a run              hits=0 (min 1)
+# [COV] integration programs:
+# ==========================================================
+# [TB ] simulation finished at 196000, 15 instructions executed
+# ** Note: $finish    : ../tb/tb_top.sv(72)
+#    Time: 196 ns  Iteration: 0  Instance: /tb_top
+# Break in Module tb_top at ../tb/tb_top.sv line 72
+# .main_pane.wave.interior.cs.body.pw.wf
+# 0
+# file17593ea0
+# 0 ps
+# 205800 ps
+# file1755b780

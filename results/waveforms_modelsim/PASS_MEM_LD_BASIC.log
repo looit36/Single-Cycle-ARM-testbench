@@ -1,0 +1,147 @@
+# vsim -voptargs="+acc" -l ../results/waveforms_modelsim/PASS_MEM_LD_BASIC.log "+TEST=MEM_LD_BASIC" "+PREFIX=../results/waveforms_modelsim/PASS_MEM_LD_BASIC_" work.tb_top 
+# Start time: 23:02:49 on Dec 02,2026
+# Loading sv_std.std
+# Loading work.tb_pkg
+# Loading work.tb_top
+# Loading work.top
+# Loading work.arm
+# Loading work.controller
+# Loading work.decoder
+# Loading work.condlogic
+# Loading work.flopenr
+# Loading work.condcheck
+# Loading work.datapath
+# Loading work.mux2
+# Loading work.flopr
+# Loading work.adder
+# Loading work.regfile
+# Loading work.extend
+# Loading work.alu
+# Loading work.imem
+# Loading work.dmem
+# Loading work.driver
+# Loading work.monitor
+# Loading work.reference_model
+# Loading work.scoreboard
+# Loading work.coverage
+# [TB ] ARM single-cycle verification started, 24 tests available, filter='MEM_LD_BASIC'
+# 
+# [DRV] ===== TEST 7: MEM_LD_BASIC  (REQ-LDR,REQ-MEMADDR,REQ-PATTERN) | 13 instructions, reset_after=-1 reinit=0 =====
+# [DRV]    0: e5901000  LDR R1, [R0, #0]
+# [DRV]    1: e5902004  LDR R2, [R0, #4]
+# [DRV]    2: e5903008  LDR R3, [R0, #8]
+# [DRV]    3: e590400c  LDR R4, [R0, #12]
+# [DRV]    4: e5905010  LDR R5, [R0, #16]
+# [DRV]    5: e5906014  LDR R6, [R0, #20]
+# [DRV]    6: e5907018  LDR R7, [R0, #24]
+# [DRV]    7: e590801c  LDR R8, [R0, #28]
+# [DRV]    8: e59090fc  LDR R9, [R0, #252]
+# [DRV]    9: e59ab000  LDR R11, [R10, #0]
+# [DRV]   10: e59ac040  LDR R12, [R10, #64]
+# [DRV]   11: e590d004  LDR R13, [R0, #4]
+# [DRV]   12: e59ae0bc  LDR R14, [R10, #188]
+# [DRV] reset released, PC=00000000, state loaded -> run
+# [MON] t=40000 cyc=1 PC=00000000 INSTR=e5901000  LDR R1, [R0, #0]           | RegWr=1 R1<=00000000 | MemWr=0 MemRd=1 ALU/Addr=00000000 WD=00000000 RD=00000000 | PCnext=00000004 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=1 PC=00000000 LDR R1, [R0, #0]
+# [MON] t=50000 cyc=2 PC=00000004 INSTR=e5902004  LDR R2, [R0, #4]           | RegWr=1 R2<=deadbeef | MemWr=0 MemRd=1 ALU/Addr=00000004 WD=00000000 RD=deadbeef | PCnext=00000008 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=2 PC=00000004 LDR R2, [R0, #4]
+# [MON] t=60000 cyc=3 PC=00000008 INSTR=e5903008  LDR R3, [R0, #8]           | RegWr=1 R3<=aaaaaaaa | MemWr=0 MemRd=1 ALU/Addr=00000008 WD=00000000 RD=aaaaaaaa | PCnext=0000000c PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=3 PC=00000008 LDR R3, [R0, #8]
+# [MON] t=70000 cyc=4 PC=0000000c INSTR=e590400c  LDR R4, [R0, #12]          | RegWr=1 R4<=55555555 | MemWr=0 MemRd=1 ALU/Addr=0000000c WD=00000000 RD=55555555 | PCnext=00000010 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=4 PC=0000000c LDR R4, [R0, #12]
+# [MON] t=80000 cyc=5 PC=00000010 INSTR=e5905010  LDR R5, [R0, #16]          | RegWr=1 R5<=ffffffff | MemWr=0 MemRd=1 ALU/Addr=00000010 WD=00000000 RD=ffffffff | PCnext=00000014 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=5 PC=00000010 LDR R5, [R0, #16]
+# [MON] t=90000 cyc=6 PC=00000014 INSTR=e5906014  LDR R6, [R0, #20]          | RegWr=1 R6<=00000001 | MemWr=0 MemRd=1 ALU/Addr=00000014 WD=55555555 RD=00000001 | PCnext=00000018 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=6 PC=00000014 LDR R6, [R0, #20]
+# [MON] t=100000 cyc=7 PC=00000018 INSTR=e5907018  LDR R7, [R0, #24]          | RegWr=1 R7<=80000000 | MemWr=0 MemRd=1 ALU/Addr=00000018 WD=00000000 RD=80000000 | PCnext=0000001c PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=7 PC=00000018 LDR R7, [R0, #24]
+# [MON] t=110000 cyc=8 PC=0000001c INSTR=e590801c  LDR R8, [R0, #28]          | RegWr=1 R8<=12345678 | MemWr=0 MemRd=1 ALU/Addr=0000001c WD=00000000 RD=12345678 | PCnext=00000020 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=8 PC=0000001c LDR R8, [R0, #28]
+# [MON] t=120000 cyc=9 PC=00000020 INSTR=e59090fc  LDR R9, [R0, #252]         | RegWr=1 R9<=cafef00d | MemWr=0 MemRd=1 ALU/Addr=000000fc WD=00000000 RD=cafef00d | PCnext=00000024 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=9 PC=00000020 LDR R9, [R0, #252]
+# [MON] t=130000 cyc=10 PC=00000024 INSTR=e59ab000  LDR R11, [R10, #0]         | RegWr=1 R11<=000000ff | MemWr=0 MemRd=1 ALU/Addr=00000040 WD=00000000 RD=000000ff | PCnext=00000028 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=10 PC=00000024 LDR R11, [R10, #0]
+# [MON] t=140000 cyc=11 PC=00000028 INSTR=e59ac040  LDR R12, [R10, #64]        | RegWr=1 R12<=0badf00d | MemWr=0 MemRd=1 ALU/Addr=00000080 WD=00000000 RD=0badf00d | PCnext=0000002c PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=11 PC=00000028 LDR R12, [R10, #64]
+# [MON] t=150000 cyc=12 PC=0000002c INSTR=e590d004  LDR R13, [R0, #4]          | RegWr=1 R13<=deadbeef | MemWr=0 MemRd=1 ALU/Addr=00000004 WD=55555555 RD=deadbeef | PCnext=00000030 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=12 PC=0000002c LDR R13, [R0, #4]
+# [MON] t=160000 cyc=13 PC=00000030 INSTR=e59ae0bc  LDR R14, [R10, #188]       | RegWr=1 R14<=cafef00d | MemWr=0 MemRd=1 ALU/Addr=000000fc WD=0badf00d RD=cafef00d | PCnext=00000034 PCSrc=0 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=13 PC=00000030 LDR R14, [R10, #188]
+# [MON] t=170000 cyc=14 PC=00000034 INSTR=eafffffe  B . (halt)                 | RegWr=0 - | MemWr=0 MemRd=0 ALU/Addr=00000034 WD=cafef00d RD=00000000 | PCnext=00000034 PCSrc=1 NZCV=0000
+# [SB ] PASS   MEM_LD_BASIC cyc=14 PC=00000034 B . (halt)
+# [SB ] --- final state comparison of MEM_LD_BASIC ---
+# [SB ] final DUT regs: R0=00000000 R1=00000000 R2=deadbeef R3=aaaaaaaa R4=55555555 R5=ffffffff R6=00000001 R7=80000000
+# [SB ] final DUT regs: R8=12345678 R9=cafef00d R10=00000040 R11=000000ff R12=0badf00d R13=deadbeef R14=cafef00d  PC=00000034 NZCV=0000
+# [SB ] TEST MEM_LD_BASIC                 : PASS  (cycles=14 checks=1337 errors=0)
+# 
+# ==================== TEST SUMMARY ====================
+# Test                           Result   Cycles  Checks  Errors
+# MEM_LD_BASIC                   PASS         14    1337       0
+# ------------------------------------------------------
+# Tests run=1  passed=1  failed=0   | checks=1337  pass=1337  fail=0
+# VERIFICATION RESULT: PASS
+# ======================================================
+# 
+# ==================== COVERAGE SUMMARY ====================
+# [COV] Instruction coverage: 1 / 7
+# [COV] [MISS] ADD                                            hits=0 (min 1)
+# [COV] [MISS] SUB                                            hits=0 (min 1)
+# [COV] [MISS] AND                                            hits=0 (min 1)
+# [COV] [MISS] ORR                                            hits=0 (min 1)
+# [COV] [PASS] LDR                                            hits=13 (min 1)
+# [COV] [MISS] STR                                            hits=0 (min 1)
+# [COV] [MISS] BEQ (taken + not taken)                        hits=0 (min 1)
+# [COV] [MISS] register-operand form                          hits=0 (min 1)
+# [COV] [MISS] immediate-operand form                         hits=0 (min 1)
+# [COV] [MISS] S-bit (flag update) form                       hits=0 (min 1)
+# [COV] [MISS] BEQ taken                                      hits=0 (min 1)
+# [COV] [MISS] BEQ not-taken                                  hits=0 (min 1)
+# [COV] [MISS] BEQ taken forward                              hits=0 (min 1)
+# [COV] [MISS] BEQ taken forward, far (>3 instr)              hits=0 (min 1)
+# [COV] [MISS] BEQ taken backward                             hits=0 (min 1)
+# [COV] [PASS] B always (loop / halt)                         hits=1 (min 1)
+# [COV] [PASS] LDR executed                                   hits=13 (min 1)
+# [COV] [MISS] STR executed                                   hits=0 (min 1)
+# [COV] [PASS] distinct words read (of 64)                    hits=11 (min 2)
+# [COV] [MISS] distinct words written (of 64)                 hits=0 (min 2)
+# [COV] [PASS] first word (addr 0x00) accessed                hits=1 (min 1)
+# [COV] [PASS] last word (addr 0xFC) accessed                 hits=2 (min 1)
+# [COV] [PASS] LDR data = 0x00000000                          hits=1 (min 1)
+# [COV] [PASS] LDR data = 0xFFFFFFFF                          hits=1 (min 1)
+# [COV] [PASS] LDR data = alternating bits                    hits=2 (min 1)
+# [COV] [PASS] LDR data = other                               hits=9 (min 1)
+# [COV] [MISS] STR data = 0x00000000                          hits=0 (min 1)
+# [COV] [MISS] STR data = 0xFFFFFFFF                          hits=0 (min 1)
+# [COV] [MISS] STR data = alternating bits                    hits=0 (min 1)
+# [COV] [MISS] STR data = other                               hits=0 (min 1)
+# [COV] [MISS] STR over an already written word               hits=0 (min 1)
+# [COV] [MISS] LDR after STR to same word                     hits=0 (min 1)
+# [COV] [MISS] operand A = 0                                  hits=0 (min 1)
+# [COV] [MISS] operand B = 0                                  hits=0 (min 1)
+# [COV] [MISS] both operands = 0                              hits=0 (min 1)
+# [COV] [MISS] operands equal                                 hits=0 (min 1)
+# [COV] [MISS] operands different                             hits=0 (min 1)
+# [COV] [MISS] operand = 0xFFFFFFFF (A)                       hits=0 (min 1)
+# [COV] [MISS] operand = 0xFFFFFFFF (B)                       hits=0 (min 1)
+# [COV] [MISS] operand = 0xAAAAAAAA/0x55555555                hits=0 (min 1)
+# [COV] [MISS] exactly one operand zero                       hits=0 (min 1)
+# [COV] [MISS] operand with MSB set (negative)                hits=0 (min 1)
+# [COV] [MISS] ADD/SUB carry flag = 1                         hits=0 (min 1)
+# [COV] [MISS] ADD/SUB overflow flag = 1                      hits=0 (min 1)
+# [COV] [MISS] result = 0                                     hits=0 (min 1)
+# [COV] [MISS] result negative                                hits=0 (min 1)
+# [COV] [MISS] programs executing all 7 instruction types     hits=0 (min 1)
+# [COV] [MISS] RAW dependency (result used by next instr)     hits=0 (min 1)
+# [COV] [MISS] reset pulses applied during a run              hits=0 (min 1)
+# [COV] integration programs:
+# ==========================================================
+# [TB ] simulation finished at 186000, 14 instructions executed
+# ** Note: $finish    : ../tb/tb_top.sv(72)
+#    Time: 186 ns  Iteration: 0  Instance: /tb_top
+# Break in Module tb_top at ../tb/tb_top.sv line 72
+# .main_pane.wave.interior.cs.body.pw.wf
+# 0
+# file17591a48
+# 0 ps
+# 195300 ps
+# file1e9b0b50

@@ -1,0 +1,141 @@
+# vsim -voptargs="+acc" -l ../results/waveforms_modelsim/PASS_ADD_SUB_SIGNED_BOUNDARY.log "+TEST=ADD_SUB_SIGNED_BOUNDARY" "+PREFIX=../results/waveforms_modelsim/PASS_ADD_SUB_SIGNED_BOUNDARY_" work.tb_top 
+# Start time: 23:02:01 on Dec 02,2026
+# Loading sv_std.std
+# Loading work.tb_pkg
+# Loading work.tb_top
+# Loading work.top
+# Loading work.arm
+# Loading work.controller
+# Loading work.decoder
+# Loading work.condlogic
+# Loading work.flopenr
+# Loading work.condcheck
+# Loading work.datapath
+# Loading work.mux2
+# Loading work.flopr
+# Loading work.adder
+# Loading work.regfile
+# Loading work.extend
+# Loading work.alu
+# Loading work.imem
+# Loading work.dmem
+# Loading work.driver
+# Loading work.monitor
+# Loading work.reference_model
+# Loading work.scoreboard
+# Loading work.coverage
+# [TB ] ARM single-cycle verification started, 24 tests available, filter='ADD_SUB_SIGNED_BOUNDARY'
+# 
+# [DRV] ===== TEST 2: ADD_SUB_SIGNED_BOUNDARY  (REQ-ADD,REQ-SUB,REQ-BOUNDARY) | 11 instructions, reset_after=-1 reinit=0 =====
+# [DRV]    0: e0917002  ADDS R7, R1, R2
+# [DRV]    1: e0528001  SUBS R8, R2, R1
+# [DRV]    2: e0949002  ADDS R9, R4, R2
+# [DRV]    3: e053a002  SUBS R10, R3, R2
+# [DRV]    4: e041b003  SUB R11, R1, R3
+# [DRV]    5: e093c003  ADDS R12, R3, R3
+# [DRV]    6: e085d006  ADD R13, R5, R6
+# [DRV]    7: e046e005  SUB R14, R6, R5
+# [DRV]    8: e28170ff  ADD R7, R1, #255
+# [DRV]    9: e2558002  SUBS R8, R5, #2
+# [DRV]   10: e24690ff  SUB R9, R6, #255
+# [DRV] reset released, PC=00000000, state loaded -> run
+# [MON] t=40000 cyc=1 PC=00000000 INSTR=e0917002  ADDS R7, R1, R2            | RegWr=1 R7<=00000000 | MemWr=0 MemRd=0 ALU/Addr=00000000 WD=00000001 RD=00000000 | PCnext=00000004 PCSrc=0 NZCV=0000
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=1 PC=00000000 ADDS R7, R1, R2
+# [MON] t=50000 cyc=2 PC=00000004 INSTR=e0528001  SUBS R8, R2, R1            | RegWr=1 R8<=00000002 | MemWr=0 MemRd=0 ALU/Addr=00000002 WD=ffffffff RD=00000000 | PCnext=00000008 PCSrc=0 NZCV=0110
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=2 PC=00000004 SUBS R8, R2, R1
+# [MON] t=60000 cyc=3 PC=00000008 INSTR=e0949002  ADDS R9, R4, R2            | RegWr=1 R9<=80000000 | MemWr=0 MemRd=0 ALU/Addr=80000000 WD=00000001 RD=xxxxxxxx | PCnext=0000000c PCSrc=0 NZCV=0000
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=3 PC=00000008 ADDS R9, R4, R2
+# [MON] t=70000 cyc=4 PC=0000000c INSTR=e053a002  SUBS R10, R3, R2           | RegWr=1 R10<=7fffffff | MemWr=0 MemRd=0 ALU/Addr=7fffffff WD=00000001 RD=xxxxxxxx | PCnext=00000010 PCSrc=0 NZCV=1001
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=4 PC=0000000c SUBS R10, R3, R2
+# [MON] t=80000 cyc=5 PC=00000010 INSTR=e041b003  SUB R11, R1, R3            | RegWr=1 R11<=7fffffff | MemWr=0 MemRd=0 ALU/Addr=7fffffff WD=80000000 RD=xxxxxxxx | PCnext=00000014 PCSrc=0 NZCV=0011
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=5 PC=00000010 SUB R11, R1, R3
+# [MON] t=90000 cyc=6 PC=00000014 INSTR=e093c003  ADDS R12, R3, R3           | RegWr=1 R12<=00000000 | MemWr=0 MemRd=0 ALU/Addr=00000000 WD=80000000 RD=00000000 | PCnext=00000018 PCSrc=0 NZCV=0011
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=6 PC=00000014 ADDS R12, R3, R3
+# [MON] t=100000 cyc=7 PC=00000018 INSTR=e085d006  ADD R13, R5, R6            | RegWr=1 R13<=00000062 | MemWr=0 MemRd=0 ALU/Addr=00000062 WD=00000064 RD=00000000 | PCnext=0000001c PCSrc=0 NZCV=0111
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=7 PC=00000018 ADD R13, R5, R6
+# [MON] t=110000 cyc=8 PC=0000001c INSTR=e046e005  SUB R14, R6, R5            | RegWr=1 R14<=00000066 | MemWr=0 MemRd=0 ALU/Addr=00000066 WD=fffffffe RD=00000000 | PCnext=00000020 PCSrc=0 NZCV=0111
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=8 PC=0000001c SUB R14, R6, R5
+# [MON] t=120000 cyc=9 PC=00000020 INSTR=e28170ff  ADD R7, R1, #255           | RegWr=1 R7<=000000fe | MemWr=0 MemRd=0 ALU/Addr=000000fe WD=00000028 RD=00000000 | PCnext=00000024 PCSrc=0 NZCV=0111
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=9 PC=00000020 ADD R7, R1, #255
+# [MON] t=130000 cyc=10 PC=00000024 INSTR=e2558002  SUBS R8, R5, #2            | RegWr=1 R8<=fffffffc | MemWr=0 MemRd=0 ALU/Addr=fffffffc WD=00000001 RD=xxxxxxxx | PCnext=00000028 PCSrc=0 NZCV=0111
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=10 PC=00000024 SUBS R8, R5, #2
+# [MON] t=140000 cyc=11 PC=00000028 INSTR=e24690ff  SUB R9, R6, #255           | RegWr=1 R9<=ffffff65 | MemWr=0 MemRd=0 ALU/Addr=ffffff65 WD=00000030 RD=xxxxxxxx | PCnext=0000002c PCSrc=0 NZCV=1010
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=11 PC=00000028 SUB R9, R6, #255
+# [MON] t=150000 cyc=12 PC=0000002c INSTR=eafffffe  B . (halt)                 | RegWr=0 - | MemWr=0 MemRd=0 ALU/Addr=0000002c WD=00000066 RD=00000000 | PCnext=0000002c PCSrc=1 NZCV=1010
+# [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=12 PC=0000002c B . (halt)
+# [SB ] --- final state comparison of ADD_SUB_SIGNED_BOUNDARY ---
+# [SB ] final DUT regs: R0=00000000 R1=ffffffff R2=00000001 R3=80000000 R4=7fffffff R5=fffffffe R6=00000064 R7=000000fe
+# [SB ] final DUT regs: R8=fffffffc R9=ffffff65 R10=7fffffff R11=7fffffff R12=00000000 R13=00000062 R14=00000066  PC=0000002c NZCV=1010
+# [SB ] TEST ADD_SUB_SIGNED_BOUNDARY      : PASS  (cycles=12 checks=1135 errors=0)
+# 
+# ==================== TEST SUMMARY ====================
+# Test                           Result   Cycles  Checks  Errors
+# ADD_SUB_SIGNED_BOUNDARY        PASS         12    1135       0
+# ------------------------------------------------------
+# Tests run=1  passed=1  failed=0   | checks=1135  pass=1135  fail=0
+# VERIFICATION RESULT: PASS
+# ======================================================
+# 
+# ==================== COVERAGE SUMMARY ====================
+# [COV] Instruction coverage: 2 / 7
+# [COV] [PASS] ADD                                            hits=5 (min 1)
+# [COV] [PASS] SUB                                            hits=6 (min 1)
+# [COV] [MISS] AND                                            hits=0 (min 1)
+# [COV] [MISS] ORR                                            hits=0 (min 1)
+# [COV] [MISS] LDR                                            hits=0 (min 1)
+# [COV] [MISS] STR                                            hits=0 (min 1)
+# [COV] [MISS] BEQ (taken + not taken)                        hits=0 (min 1)
+# [COV] [PASS] register-operand form                          hits=8 (min 1)
+# [COV] [PASS] immediate-operand form                         hits=3 (min 1)
+# [COV] [PASS] S-bit (flag update) form                       hits=6 (min 1)
+# [COV] [MISS] BEQ taken                                      hits=0 (min 1)
+# [COV] [MISS] BEQ not-taken                                  hits=0 (min 1)
+# [COV] [MISS] BEQ taken forward                              hits=0 (min 1)
+# [COV] [MISS] BEQ taken forward, far (>3 instr)              hits=0 (min 1)
+# [COV] [MISS] BEQ taken backward                             hits=0 (min 1)
+# [COV] [PASS] B always (loop / halt)                         hits=1 (min 1)
+# [COV] [MISS] LDR executed                                   hits=0 (min 1)
+# [COV] [MISS] STR executed                                   hits=0 (min 1)
+# [COV] [MISS] distinct words read (of 64)                    hits=0 (min 2)
+# [COV] [MISS] distinct words written (of 64)                 hits=0 (min 2)
+# [COV] [MISS] first word (addr 0x00) accessed                hits=0 (min 1)
+# [COV] [MISS] last word (addr 0xFC) accessed                 hits=0 (min 1)
+# [COV] [MISS] LDR data = 0x00000000                          hits=0 (min 1)
+# [COV] [MISS] LDR data = 0xFFFFFFFF                          hits=0 (min 1)
+# [COV] [MISS] LDR data = alternating bits                    hits=0 (min 1)
+# [COV] [MISS] LDR data = other                               hits=0 (min 1)
+# [COV] [MISS] STR data = 0x00000000                          hits=0 (min 1)
+# [COV] [MISS] STR data = 0xFFFFFFFF                          hits=0 (min 1)
+# [COV] [MISS] STR data = alternating bits                    hits=0 (min 1)
+# [COV] [MISS] STR data = other                               hits=0 (min 1)
+# [COV] [MISS] STR over an already written word               hits=0 (min 1)
+# [COV] [MISS] LDR after STR to same word                     hits=0 (min 1)
+# [COV] [MISS] operand A = 0                                  hits=0 (min 1)
+# [COV] [MISS] operand B = 0                                  hits=0 (min 1)
+# [COV] [MISS] both operands = 0                              hits=0 (min 1)
+# [COV] [PASS] operands equal                                 hits=1 (min 1)
+# [COV] [PASS] operands different                             hits=10 (min 1)
+# [COV] [PASS] operand = 0xFFFFFFFF (A)                       hits=3 (min 1)
+# [COV] [PASS] operand = 0xFFFFFFFF (B)                       hits=1 (min 1)
+# [COV] [MISS] operand = 0xAAAAAAAA/0x55555555                hits=0 (min 1)
+# [COV] [MISS] exactly one operand zero                       hits=0 (min 1)
+# [COV] [PASS] operand with MSB set (negative)                hits=9 (min 1)
+# [COV] [PASS] ADD/SUB carry flag = 1                         hits=7 (min 1)
+# [COV] [PASS] ADD/SUB overflow flag = 1                      hits=3 (min 1)
+# [COV] [PASS] result = 0                                     hits=2 (min 1)
+# [COV] [PASS] result negative                                hits=3 (min 1)
+# [COV] [MISS] programs executing all 7 instruction types     hits=0 (min 1)
+# [COV] [MISS] RAW dependency (result used by next instr)     hits=0 (min 1)
+# [COV] [MISS] reset pulses applied during a run              hits=0 (min 1)
+# [COV] integration programs:
+# ==========================================================
+# [TB ] simulation finished at 166000, 12 instructions executed
+# ** Note: $finish    : ../tb/tb_top.sv(72)
+#    Time: 166 ns  Iteration: 0  Instance: /tb_top
+# Break in Module tb_top at ../tb/tb_top.sv line 72
+# .main_pane.wave.interior.cs.body.pw.wf
+# 0
+# file175c5b40
+# 0 ps
+# 174300 ps
+# file175d34d8
