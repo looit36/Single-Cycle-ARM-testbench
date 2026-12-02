@@ -1,0 +1,27 @@
+Test                           Result   Cycles  Checks  Errors  Requirements
+ADD_SUB_ZERO                   FAIL          9     871       4  REQ-ADD,REQ-SUB,REQ-OPZERO
+ADD_SUB_EQUAL                  FAIL          7     695       4  REQ-ADD,REQ-SUB,REQ-OPEQ
+ADD_SUB_SIGNED_BOUNDARY        FAIL         12    1135       6  REQ-ADD,REQ-SUB,REQ-BOUNDARY
+ADD_SUB_ALL_DEST               FAIL         16    1487       8  REQ-ADD,REQ-SUB,REQ-DEST
+ADD_SUB_RAW_CHAIN              FAIL          9     871       5  REQ-ADD,REQ-SUB,REQ-RAW
+LOGIC_PATTERNS                 FAIL         14    1311       9  REQ-AND,REQ-ORR,REQ-PATTERN
+LOGIC_IMM_ONE_OPERAND          FAIL          9     871       3  REQ-AND,REQ-ORR,REQ-OPZERO,REQ-IMM
+MEM_LD_BASIC                   PASS         14    1337       0  REQ-LDR,REQ-MEMADDR,REQ-PATTERN
+MEM_ST_OVERWRITE_READBACK      PASS         15    1413       0  REQ-STR,REQ-LDR,REQ-OVERWRITE
+MEM_ADDR_SWEEP                 PASS         27    2481       0  REQ-STR,REQ-LDR,REQ-MEMADDR
+BRANCH_BEQ_TAKEN               FAIL          6     603      19  REQ-BEQ,REQ-TAKEN,REQ-PC
+BRANCH_BEQ_NOT_TAKEN           FAIL         12    1129       8  REQ-BEQ,REQ-NOTTAKEN,REQ-PC
+BRANCH_FLAG_PERSIST            FAIL         11    1043      44  REQ-BEQ,REQ-FLAGS,REQ-TAKEN,REQ-NOTTAKEN
+BRANCH_LOOP_BACKWARD           FAIL         13    1213      26  REQ-BEQ,REQ-TAKEN,REQ-NOTTAKEN,REQ-BACKWARD
+BRANCH_BEQ_BACKWARD_TAKEN      FAIL          7     689       4  REQ-BEQ,REQ-TAKEN,REQ-BACKWARD
+INTEG_BOOK_TAKEN               FAIL         10     959       7  REQ-INTEG,REQ-TAKEN
+INTEG_BOOK_NOT_TAKEN           FAIL         11    1047       8  REQ-INTEG,REQ-NOTTAKEN
+INTEG_DATA_FLOW                FAIL         18    1675       3  REQ-INTEG,REQ-RAW,REQ-TAKEN
+RANDOM_1                       FAIL         49    4395      12  REQ-RANDOM,REQ-INTEG
+RANDOM_2                       FAIL         49    4387      24  REQ-RANDOM,REQ-INTEG
+RANDOM_3                       FAIL         49    4393      23  REQ-RANDOM,REQ-INTEG
+RESET_MID_RETAIN               FAIL         11    1049       2  REQ-RESET,REQ-SEQ
+RESET_MID_REINIT               FAIL         12    1137       3  REQ-RESET,REQ-SEQ
+RESET_FLAGS_CLEAR              FAIL         10     955       3  REQ-RESET,REQ-FLAGS,REQ-BEQ
+Tests run=24 passed=3 failed=21 | checks=37146 pass=36921 fail=225
+VERIFICATION RESULT: FAIL

@@ -1,0 +1,16 @@
+﻿REFERENCE CONNECTIONS (from rtl/datapath.sv, rtl/arm.sv, rtl/top.sv; confirmed by the Quartus RTL Viewer)
+pcmux     : d0=PCPlus4, d1=Result, s=PCSrc            -> PCNext
+pcreg     : d=PCNext, clk, reset                      -> PC
+pcadd1    : a=PC, b=4                                 -> PCPlus4
+pcadd2    : a=PCPlus4, b=4                            -> PCPlus8
+ra1mux    : d0=Instr[19:16], d1=1111, s=RegSrc[0]     -> RA1
+ra2mux    : d0=Instr[3:0], d1=Instr[15:12], s=RegSrc[1] -> RA2
+regfile   : ra1=RA1, ra2=RA2, wa3=Instr[15:12], wd3=Result, r15=PCPlus8, we3=RegWrite, clk -> rd1=SrcA, rd2=WriteData
+resmux    : d0=ALUResult, d1=ReadData, s=MemtoReg     -> Result
+extend    : Instr[23:0], ImmSrc[1:0]                  -> ExtImm
+srcbmux   : d0=WriteData, d1=ExtImm, s=ALUSrc         -> SrcB
+alu       : a=SrcA, b=SrcB, ALUControl[1:0]           -> ALUResult, ALUFlags[3:0]
+imem      : a=PC                                      -> Instr (rd)
+dmem      : a=ALUResult, wd=WriteData, we=MemWrite, clk -> ReadData (rd)
+controller: Instr[31:12], ALUFlags                    -> PCSrc, RegWrite, RegSrc[1:0], ImmSrc[1:0], ALUSrc, ALUControl[1:0], MemtoReg, MemWrite
+Result goes to: regfile wd3 AND pcmux d1.

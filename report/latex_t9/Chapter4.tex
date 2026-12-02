@@ -1,0 +1,42 @@
+\chapter{Coverage, kết quả và đánh giá}
+
+\section{Kết quả mô phỏng}
+\begin{itemize}
+  \item \textbf{Kết quả tổng:} 24/24 test PASS, 37146 checks, 0 lỗi (xem \texttt{results/test\_summary.txt}).
+  \item \textbf{Điều kiện để tuyên bố đạt:} phải có log hoặc waveform kèm theo, như đề yêu cầu.
+\end{itemize}
+\begin{lstlisting}[style=simlog]
+Tests run=24 passed=24 failed=0 | checks=37146 pass=37146 fail=0
+VERIFICATION RESULT: PASS
+\end{lstlisting}
+
+\section{Coverage}
+\renewcommand{\arraystretch}{1.4}
+\begin{table}[H]
+\centering
+\caption{Tóm tắt coverage (từ \texttt{results/coverage\_summary.txt})}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Nhóm} & \textbf{Kết quả} \\
+\hline
+Instruction & 7/7 lệnh được thực thi (ADD 111, SUB 68, AND 30, ORR 30, LDR 60, STR 42, BEQ 31) \\ \hline
+Branch & BEQ taken: 7 lần; not-taken: 24 lần \\ \hline
+Memory & LDR 60, STR 42; 30 từ nhớ được đọc, 27 từ nhớ được ghi \\ \hline
+Operand & Có toán hạng 0, bằng nhau, khác nhau, 0xFFFFFFFF, mẫu xen kẽ \\ \hline
+Integration & 6 chương trình thực thi đủ 7 loại lệnh \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Mutation test}
+% TODO: dán nội dung results/mutation_summary.txt và nhận xét
+Cài sẵn các lỗi vào DUT để chứng minh Scoreboard bắt được lỗi: [điền bảng lỗi và kết quả].
+
+\section{Lỗi phát hiện và cách debug}
+% TODO: kể lại thật các lỗi gặp khi làm (đề yêu cầu mục này)
+[Mô tả lỗi, nguyên nhân, cách xác định bằng log/waveform, cách sửa.]
+
+\section{Giới hạn và hướng cải tiến}
+\begin{itemize}
+  \item [Giới hạn 1]
+  \item [Hướng cải tiến 1]
+\end{itemize}

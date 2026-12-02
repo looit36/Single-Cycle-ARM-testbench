@@ -1,0 +1,78 @@
+% Mẫu báo cáo theo phong cách báo cáo ĐTTT_t9 (class book + bkthesis.sty)
+% Biên dịch: pdflatex main.tex  (chạy 2 lần để có mục lục)
+\documentclass[12pt,a4paper,oneside]{book}
+
+\usepackage[utf8]{vietnam}
+\usepackage{mathptmx}	% giống Times New Roman
+\usepackage{fancyhdr}
+\usepackage{algorithm2e}
+\usepackage{bkthesis}
+\usepackage{listings}   % hiển thị log mô phỏng
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usetikzlibrary{positioning}
+
+% Đường dẫn tới ảnh waveform/kết quả của project
+\graphicspath{{./}{../../results/waveforms/}{./images/}}
+
+% Cho phép giãn dòng khi có tên tín hiệu/đường dẫn dài tránh Overfull hbox
+\emergencystretch=3em
+
+% ---- Thông tin bìa: SỬA Ở ĐÂY ----
+\csdeptname{KHOA ĐIỆN TỬ \& VIỄN THÔNG}
+\title{BÁO CÁO PROJECT CUỐI KỲ\\[0.4cm]THIẾT KẾ SỐ VÀ VI XỬ LÝ\\[0.4cm]KIỂM CHỨNG BỘ XỬ LÝ ARM SINGLE-CYCLE}
+\cstuname{SVTH 1: [HỌ TÊN - MSSV]\\SVTH 2: [HỌ TÊN - MSSV]}
+\cttime{12/2026}
+\thesislayout
+
+% ---- Kiểu hiển thị log mô phỏng ----
+\lstdefinestyle{simlog}{
+  basicstyle=\ttfamily\scriptsize,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true
+}
+
+% ---- Macro mô tả một test case (6 mục theo yêu cầu đề) ----
+% \testcase{TÊN}{REQ}{Mục tiêu}{Dữ liệu vào}{Chuỗi lệnh}{Kết quả kỳ vọng}{Tín hiệu quan sát}{Tiêu chí PASS}
+\newcommand{\testcase}[8]{%
+  \section{Test case \texttt{#1}}
+  \noindent\textbf{Yêu cầu truy vết:} #2
+  \begin{itemize}
+    \item \textbf{Mục tiêu:} #3
+    \item \textbf{Dữ liệu đầu vào:} #4
+    \item \textbf{Chuỗi lệnh:} #5
+    \item \textbf{Kết quả kỳ vọng:} #6
+    \item \textbf{Tín hiệu quan sát:} #7
+    \item \textbf{Tiêu chí PASS/FAIL:} #8
+  \end{itemize}
+}
+
+\begin{document}
+
+\coverpage
+\frontmatter
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\fancyhead{}
+\renewcommand{\footrulewidth}{0.4pt}
+\pagestyle{fancy}
+
+\input{Chapter1.tex}
+\input{Chapter2.tex}
+\input{Chapter3.tex}
+\input{Chapter4.tex}
+
+\begin{thebibliography}{9}
+\bibitem{harris} Sarah L. Harris, David Money Harris,
+\textit{Digital Design and Computer Architecture -- ARM Edition}, Morgan Kaufmann, 2016.
+\bibitem{modelsim} Intel, \textit{ModelSim-Intel FPGA Edition User Guide}.
+\end{thebibliography}
+
+\end{document}

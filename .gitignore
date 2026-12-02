@@ -1,0 +1,37 @@
+# Intel Quartus build artifacts
+db/
+incremental_db/
+output_files/
+simulation/
+c5_pin_model_dump.txt
+*.qws
+*.bak
+
+# ModelSim / QuestaSim build artifacts
+work/
+sim/work/
+sim/transcript
+modelsim.ini
+*.wlf
+*.vstf
+*.cr.mti
+*.mpf
+
+# LaTeX temporary build files
+*.aux
+*.lof
+*.lot
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+report/latex_t9/*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db

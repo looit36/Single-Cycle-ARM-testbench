@@ -1,0 +1,4 @@
+Test                           Result   Cycles  Checks  Errors  Requirements
+INTEG_BOOK_TAKEN               PASS         10     959       0  REQ-INTEG,REQ-TAKEN
+Tests run=1 passed=1 failed=0 | checks=959 pass=959 fail=0
+VERIFICATION RESULT: PASS

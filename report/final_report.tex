@@ -1,0 +1,435 @@
+% Biên dịch bằng XeLaTeX:  xelatex final_report.tex  (chạy 2 lần)
+\documentclass[10pt,conference]{IEEEtran}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont[Scale=0.88]{Consolas}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\code}[1]{\texttt{#1}}
+\renewcommand{\_}{\textunderscore\allowbreak{}}
+\newcommand{\tn}[1]{\texttt{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\title{Kiểm chứng thiết kế bộ xử lý ARM Single-Cycle\\
+bằng môi trường SystemVerilog tự xây dựng}
+
+\author{\IEEEauthorblockN{Họ và tên sinh viên}
+\IEEEauthorblockA{Môn: Thiết kế số và Vi xử lý ARM -- Project cuối kỳ\\
+Giảng viên hướng dẫn: \ldots}}
+
+\maketitle
+
+\begin{abstract}
+Báo cáo trình bày môi trường kiểm chứng viết bằng SystemVerilog (không dùng UVM) cho bộ xử lý ARM Single-Cycle
+hỗ trợ bảy lệnh ADD, SUB, AND, ORR, LDR, STR và BEQ. Môi trường gồm Driver, Monitor, Reference Model,
+Scoreboard tự động báo PASS/FAIL và bộ đếm coverage. Bộ test gồm 24 test, kiểm tra 37\,146 điều kiện trên 400 lệnh được thực thi,
+không có sai khác nào giữa DUT và mô hình tham chiếu. Để chứng minh Scoreboard có khả năng phát hiện lỗi, bảy lỗi được cài lần lượt vào RTL
+(mutation testing); cả bảy lỗi đều bị phát hiện. Báo cáo cũng nêu các giới hạn của kết quả, trong đó có việc mô phỏng được thực hiện trên
+ModelSim-Intel FPGA ASE 20.1 chứ không phải 10.5b như đề bài.
+\end{abstract}
+
+\begin{IEEEkeywords}
+ARM single-cycle, design verification, SystemVerilog, scoreboard, reference model, mutation testing, ModelSim
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Giới thiệu}
+Đề bài yêu cầu xây dựng môi trường kiểm chứng cho một bộ xử lý ARM Single-Cycle bảy lệnh, thay vì thiết kế CPU mới.
+Môi trường phải có Test cases, Driver, Monitor, Reference Model, Scoreboard với kết luận PASS/FAIL tự động, và phần Coverage/Report.
+Sản phẩm nộp gồm Test Plan có truy vết, phân tích kiến trúc, mã nguồn, tệp \code{.do}, log, waveform, bản tóm tắt coverage,
+báo cáo tổng kết và hướng dẫn chạy lại.
+
+Thiết kế cần kiểm chứng (DUT) là CPU ARM một chu kỳ trong giáo trình Harris và Harris \cite{harris}. Các nội dung sau được thực hiện
+và có bằng chứng mô phỏng đi kèm: mọi lệnh trong bảy lệnh đều được kiểm tra; BEQ được kiểm tra cả khi nhảy (taken) lẫn không nhảy
+(not-taken); LDR/STR được kiểm tra trên nhiều địa chỉ và mẫu dữ liệu; có sáu chương trình tích hợp chạy đủ bảy loại lệnh.
+Mọi con số trong báo cáo được lấy từ \code{results/}.
+
+%=====================================================================
+\section{Phân tích kiến trúc DUT}
+
+\subsection{Cấu trúc và tín hiệu}
+Một lệnh được thực thi trọn vẹn trong một chu kỳ clock: tại sườn lên, PC, thanh ghi đích, Data Memory và cờ NZCV được cập nhật đồng thời.
+Bảng~\ref{tab:blocks} liệt kê các khối RTL trong \code{rtl/}.
+
+\begin{table}[t]
+\caption{Các khối của DUT}\label{tab:blocks}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.20\columnwidth}L{0.74\columnwidth}@{}}
+\toprule
+Khối & Vai trò và tín hiệu chính \\ \midrule
+\code{top} & Nối CPU với bộ nhớ: \code{clk, reset} $\to$ \code{WriteData, DataAdr, MemWrite} \\
+\code{imem} & Bộ nhớ lệnh 64 từ, đọc bất đồng bộ, chỉ số \code{PC[7:2]} \\
+\code{dmem} & Bộ nhớ dữ liệu 64 từ, đọc bất đồng bộ, ghi đồng bộ \\
+\code{controller} & \code{decoder} và \code{condlogic}: sinh \code{RegSrc, ImmSrc, ALUSrc, ALUControl, MemtoReg, RegWrite, MemWrite, PCSrc}; giữ cờ NZCV \\
+\code{datapath} & PC, \code{regfile} (R0--R14, R15 = PC+8), \code{alu}, \code{extend}, các bộ chọn \\
+\code{alu} & \code{ALUControl}: 00 ADD, 01 SUB, 10 AND, 11 ORR; xuất cờ NZCV \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mã hoá lệnh}
+Bảng~\ref{tab:enc} tóm tắt mã hoá 32 bit. Trường \code{cond} chỉ dùng hai giá trị: AL (\code{1110}) và EQ (\code{0000}).
+BEQ chính là lệnh B với \code{cond}=EQ và phụ thuộc cờ Z. Ví dụ \code{ADD R1,R2,R3} = \code{E0821003},
+\code{LDR R7,[R0,\#0x20]} = \code{E5907020}, \code{STR R6,[R0,\#0x20]} = \code{E5806020}, lệnh dừng \code{B .} = \code{EAFFFFFE}.
+
+Ví dụ trong đề (\code{BEQ R6,R7,LABEL}) không phải cú pháp ARM thật. Decoder của giáo trình cũng không hỗ trợ \code{CMP},
+vì vậy các test dùng \code{SUBS Rt,Ra,Rb} để đặt cờ Z, rồi \code{BEQ} để rẽ nhánh.
+
+\begin{table}[t]
+\caption{Mã hoá của bảy lệnh}\label{tab:enc}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.17\columnwidth}L{0.20\columnwidth}L{0.50\columnwidth}@{}}
+\toprule
+Nhóm & Bit 27:26 & Các trường \\ \midrule
+ADD, SUB, AND, ORR & \code{00} & \code{I}[25], \code{cmd}[24:21], \code{S}[20], \code{Rn}, \code{Rd}, \code{Src2}; \code{cmd}: AND=0000, SUB=0010, ADD=0100, ORR=1100 \\
+LDR, STR & \code{01} & \code{L}[20] (1 = LDR), \code{Rn}, \code{Rd}, \code{imm12}; địa chỉ = \code{Rn+imm12} \\
+B, BEQ & \code{10} & \code{imm24}; đích = \code{PC+8+4$\cdot$SignExt(imm24)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Bộ giải mã}
+Bảng~\ref{tab:dec} cho tín hiệu điều khiển của từng nhóm lệnh. Khi \code{ALUOp}=1, \code{ALUControl} lấy theo \code{Funct[4:1]};
+khi \code{ALUOp}=0, ALU luôn cộng (tính địa chỉ hoặc đích nhánh). Cờ N, Z được cập nhật khi S=1; cờ C, V chỉ cập nhật khi S=1 và lệnh là ADD hoặc SUB,
+nên các lệnh logic không đổi C, V. Ngoài ra \code{RegWrite = RegW $\wedge$ CondEx}, \code{MemWrite = MemW $\wedge$ CondEx} và
+\code{PCSrc = (Branch $\vee$ (Rd=15 $\wedge$ RegW)) $\wedge$ CondEx}.
+
+\begin{table}[t]
+\caption{Tín hiệu điều khiển theo nhóm lệnh}\label{tab:dec}
+\centering\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Lệnh & RegSrc & ImmSrc & ALUSrc & MtoR & RegW & MemW & Br & ALUOp \\ \midrule
+DP, I=0 & 00 & 00 & 0 & 0 & 1 & 0 & 0 & 1 \\
+DP, I=1 & 00 & 00 & 1 & 0 & 1 & 0 & 0 & 1 \\
+LDR     & 00 & 01 & 1 & 1 & 1 & 0 & 0 & 0 \\
+STR     & 10 & 01 & 1 & x & 0 & 1 & 0 & 0 \\
+B/BEQ   & 01 & 10 & 1 & 0 & 0 & 0 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Luồng thực thi và đại lượng quan sát}
+Trong một chu kỳ, CPU lấy lệnh (\code{Instr = imem[PC]}), giải mã, tính ALU với \code{SrcA = RF[RA1]} và
+\code{SrcB} bằng thanh ghi hoặc hằng, truy cập bộ nhớ, ghi lại thanh ghi và chọn PC kế tiếp
+(\code{PCNext = PCSrc ? Result : PC+4}). Với nhánh, \code{Result} bằng \code{PC+8} cộng độ lệch đã dịch hai bit.
+Khi kiểm chứng, Monitor quan sát: với ADD/SUB/AND/ORR là \code{RegWrite}, \code{Rd}, \code{Result} và NZCV; với LDR là
+\code{DataAdr}, \code{ReadData} và dữ liệu ghi vào \code{Rd}; với STR là \code{MemWrite}, \code{DataAdr}, \code{WriteData};
+với BEQ là cờ Z, \code{PCSrc} và \code{PCNext}.
+
+\subsection{Giới hạn của DUT}
+Qua việc đọc RTL, các giới hạn sau ảnh hưởng đến phạm vi test:
+(i) hằng số có rotate không được hỗ trợ, \code{extend} chỉ lấy \code{Instr[7:0]};
+(ii) các bit U, P, W, B của LDR/STR bị bỏ qua, offset luôn dương;
+(iii) toán hạng thanh ghi có dịch không được hỗ trợ;
+(iv) RTL có đủ 15 điều kiện nhưng chỉ AL và EQ được kiểm chứng;
+(v) \code{regfile} và \code{dmem} không có reset, reset chỉ xoá PC và NZCV;
+(vi) Data Memory chỉ có 64 từ (0x00--0xFC).
+
+%=====================================================================
+\section{Kế hoạch kiểm chứng}
+
+\subsection{Yêu cầu và cách kiểm tra}
+Bảng~\ref{tab:req} liệt kê các yêu cầu cần kiểm chứng. Cách kiểm tra chung là Scoreboard so sánh các đại lượng do Monitor quan sát với
+giá trị Reference Model dự đoán.
+
+\begin{table}[t]
+\caption{Yêu cầu kiểm chứng}\label{tab:req}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.24\columnwidth}L{0.70\columnwidth}@{}}
+\toprule
+ID & Yêu cầu \\ \midrule
+REQ-ADD, REQ-SUB & Ghi đúng \code{Rn$\pm$Op2} vào \code{Rd}; cờ NZCV khi S=1; với SUB, C = not-borrow \\
+REQ-AND, REQ-ORR & Phép toán từng bit; S=1 chỉ đổi N, Z \\
+REQ-LDR & Đúng địa chỉ \code{Rn+imm12}, đúng dữ liệu, đúng \code{Rd} \\
+REQ-STR & \code{MemWrite} đúng địa chỉ và dữ liệu, không ghi thanh ghi \\
+REQ-BEQ & \code{PCnext = PC+8+4$\cdot$off} khi taken, \code{PC+4} khi not-taken \\
+REQ-FLAGS & Lệnh không có S không đổi cờ; cờ được giữ giữa các lệnh \\
+REQ-PC, REQ-BACKWARD & PC tuần tự; nhánh tiến, lùi, nhảy xa \\
+REQ-OPZERO, OPEQ, PATTERN, BOUNDARY & Toán hạng 0, bằng nhau, mẫu bit, giá trị biên \\
+REQ-DEST, REQ-RAW & Mọi R0--R14 là đích hợp lệ; phụ thuộc dữ liệu giữa các lệnh \\
+REQ-MEMADDR, OVERWRITE & Nhiều địa chỉ 0x00--0xFC, ghi đè và đọc lại \\
+REQ-INTEG & Chương trình đủ bảy lệnh, dữ liệu truyền giữa các lệnh \\
+REQ-RESET, REQ-SEQ & Reset đưa PC=0 và NZCV=0; chạy lại sau reset \\
+REQ-RANDOM & Chương trình ngẫu nhiên có ràng buộc \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quy ước chung của mọi test}
+Nội dung R0--R14 và Data Memory ban đầu do test khai báo và được nạp trực tiếp vào cả DUT lẫn Reference Model; phần không khai báo bằng 0.
+Mỗi test bắt đầu bằng một xung reset và kết thúc bằng lệnh \code{B .} (\code{EAFFFFFE}); khi Reference Model thực thi lệnh này thì test dừng,
+còn nếu quá 400 chu kỳ thì báo FAIL do TIMEOUT.
+
+Một test được coi là PASS khi \emph{mọi} kiểm tra sau đúng ở \emph{mọi} chu kỳ: PC, từ lệnh, R0--R14, NZCV, toàn bộ 64 ô Data Memory
+(trạng thái trước lệnh), \code{RegWrite}, \code{MemWrite}, \code{MemRead} (cho phép, địa chỉ, dữ liệu) và \code{NextPC}; cộng với so sánh trạng thái cuối.
+Các lệnh ``poison'' (ví dụ \code{ADD R12,R12,\#1} đặt ngay sau BEQ taken) được đặt ở vị trí phải bị bỏ qua; nếu CPU thực thi nhầm thì R12 sai và test FAIL.
+
+\subsection{Bảng test case}
+Bảng~\ref{tab:tests1} và \ref{tab:tests2} liệt kê 24 test. Cột ``Kỳ vọng'' là giá trị tính tay độc lập với mô phỏng; các giá trị
+tại một lệnh có thể bị lệnh sau ghi đè trong trạng thái cuối, và đã được đối chiếu với các dòng \code{final DUT regs} trong \code{simulation.log}.
+
+\begin{table*}[t]
+\caption{Test case nhóm số học, logic và bộ nhớ (test 1--10)}\label{tab:tests1}
+\centering\footnotesize
+\begin{tabular}{@{}r L{0.17\textwidth} L{0.36\textwidth} L{0.29\textwidth} L{0.10\textwidth}@{}}
+\toprule
+\# & Test & Mục tiêu, dữ liệu vào và chuỗi lệnh & Kỳ vọng chính & Yêu cầu \\ \midrule
+1 & \tn{ADD\_SUB\_ZERO} & Toán hạng 0. R1=R2=0, R3=0xF0. ADD/SUB/ADDS/SUBS với 0, kể cả \code{SUBS R12,R1,R3} & R5=0; R6=R7=R8=0xF0; R12=0xFFFFFF10, N=1 & ADD, SUB, OPZERO \\
+2 & \tn{ADD\_SUB\_EQUAL} & Hai toán hạng bằng nhau. R1=R2=0x12345678, R3=$-1$, R4=0x80000000 & R5=R6=0 (Z, C); R7=0x2468ACF0; R8=0xFFFFFFFE (N, C) & ADD, SUB, OPEQ \\
+3 & \tn{ADD\_SUB\_SIGNED\_BOUNDARY} & Số âm, biên, tràn; 11 lệnh ADD/SUB reg và imm & \code{ADDS R7,R1,R2}=0 (Z, C); \code{ADDS R9,R4,R2}=0x80000000 (N, V); \code{SUBS R10,R3,R2}=0x7FFFFFFF (C, V) & ADD, SUB, BOUNDARY \\
+4 & \tn{ADD\_SUB\_ALL\_DEST} & Ghi đúng mọi thanh ghi đích. R1=0x11111111, R2=0x22222222 & R0, R4, R6\ldots=0x33333333; R3, R5\ldots=0x11111111 & ADD, SUB, DEST \\
+5 & \tn{ADD\_SUB\_RAW\_CHAIN} & Phụ thuộc dữ liệu liên tiếp, 8 lệnh & Trạng thái cuối khớp tính tay (R1=6, R2=4) & ADD, SUB, RAW \\
+6 & \tn{LOGIC\_PATTERNS} & Mẫu 0, 1, xen kẽ. AND/ORR/ANDS/ORRS nhiều tổ hợp & \code{AND R8,R2,R3}=0xAAAAAAAA; \code{ORR R9,R3,R4}=0xFFFFFFFF; \code{AND R10,R3,R4}=0 & AND, ORR, PATTERN \\
+7 & \tn{LOGIC\_IMM\_ONE\_OPERAND} & Một toán hạng bằng 0, hằng 8-bit. R1=0xDEADBEEF & R3=0xEF, R4=0xA5, R5=0, R9=0, R10=0xDEADBEEF & AND, ORR, OPZERO \\
+8 & \tn{MEM\_LD\_BASIC} & 13 lệnh LDR, offset 0--252, base R0 hoặc R10=0x40, nhiều mẫu dữ liệu & Mỗi \code{Rd} bằng đúng từ nhớ; R9=0xCAFEF00D (0xFC) & LDR, MEMADDR, PATTERN \\
+9 & \tn{MEM\_ST\_OVERWRITE\_READBACK} & STR, ghi đè, đọc lại; dmem khởi tạo bằng mẫu poison & R7=0x11111111; sau ghi đè R9=0x55555555, R12=0 & STR, LDR, OVERWRITE \\
+10 & \tn{MEM\_ADDR\_SWEEP} & 13 STR tới 13 địa chỉ (gồm 0x7C, 0x80, 0xFC) rồi 13 LDR đọc lại & Mỗi LDR trả đúng giá trị đã ghi, không alias giữa 0x00/0x80 và 0x7C/0xFC & STR, LDR, MEMADDR \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Test case nhóm nhánh, tích hợp, ngẫu nhiên và reset (test 11--24)}\label{tab:tests2}
+\centering\footnotesize
+\begin{tabular}{@{}r L{0.17\textwidth} L{0.36\textwidth} L{0.29\textwidth} L{0.10\textwidth}@{}}
+\toprule
+\# & Test & Mục tiêu, dữ liệu vào và chuỗi lệnh & Kỳ vọng chính & Yêu cầu \\ \midrule
+11 & \tn{BRANCH\_BEQ\_TAKEN} & BEQ taken, nhảy qua 1 và 4 lệnh. R1=R2=5; \code{SUBS} rồi \code{BEQ} & R12=0 (mọi poison bị bỏ qua); R5=10, R6=12 & BEQ, TAKEN, PC \\
+12 & \tn{BRANCH\_BEQ\_NOT\_TAKEN} & BEQ not-taken ba lần, cờ từ SUBS/ANDS. R1=5, R2=6 & Lệnh sau BEQ vẫn chạy: R10=R11=R12=1 & BEQ, NOTTAKEN \\
+13 & \tn{BRANCH\_FLAG\_PERSIST} & Lệnh không-S không đổi cờ giữa \code{SUBS} và \code{BEQ} & Lần 1 taken (R12=0); lần 2 not-taken (R11=1) & BEQ, FLAGS \\
+14 & \tn{BRANCH\_LOOP\_BACKWARD} & Vòng lặp đếm: BEQ not-taken hai lần rồi taken. R1=3 & R1=0, R2=30, R3=30 & BEQ, BACKWARD \\
+15 & \tn{BRANCH\_BEQ\_BACKWARD\_TAKEN} & BEQ taken với offset âm & R10=R11=1, R4=0 & BEQ, BACKWARD \\
+16 & \tn{INTEG\_BOOK\_TAKEN} & Chương trình của đề: ADD$\to$SUB$\to$AND$\to$ORR$\to$STR$\to$LDR$\to$SUBS$+$BEQ (taken) & R1=0x100E100E, R5=0x000E000E, R6=R7=0x0F0F0F0F, R8=0, R12=0, R9=0x1E1E1E1E & INTEG, TAKEN \\
+17 & \tn{INTEG\_BOOK\_NOT\_TAKEN} & Như 16 nhưng LDR từ địa chỉ khác nên BEQ not-taken & R7=0x13572468, Z=0, R12=1 & INTEG, NOTTAKEN \\
+18 & \tn{INTEG\_DATA\_FLOW} & Tổng mảng dmem[0..5]=1..6, tự kiểm tra bằng \code{SUBS \#21} và BEQ & R3=R4=21, R5=0, BEQ taken, R12=0 & INTEG, RAW \\
+19--21 & \tn{RANDOM\_1/2/3} & 48 lệnh ngẫu nhiên có ràng buộc, ba seed cố định; thanh ghi và bộ nhớ khởi tạo ngẫu nhiên & Khớp Reference Model & RANDOM, INTEG \\
+22 & \tn{RESET\_MID\_RETAIN} & Reset giữa chương trình; thanh ghi và bộ nhớ giữ nguyên, chạy lại từ PC=0 & PC=0, NZCV=0 ngay sau reset; kết quả chạy lại khớp model & RESET, SEQ \\
+23 & \tn{RESET\_MID\_REINIT} & Reset giữa chừng rồi nạp lại dữ liệu và chạy lại & Kết quả cuối bằng chạy sạch & RESET, SEQ \\
+24 & \tn{RESET\_FLAGS\_CLEAR} & Reset phải xoá cờ Z; lệnh \code{BEQ} đặt tại PC=0 & Ở lần chạy lại, \code{BEQ} not-taken (Z=0), R10=2 & RESET, FLAGS, BEQ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Truy vết yêu cầu sang test}
+Bảng~\ref{tab:trace} cho thấy mỗi yêu cầu đều được ít nhất một test kiểm tra.
+
+\begin{table}[t]
+\caption{Ma trận truy vết yêu cầu $\to$ test (theo số thứ tự)}\label{tab:trace}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.30\columnwidth}L{0.64\columnwidth}@{}}
+\toprule
+Yêu cầu & Test \\ \midrule
+ADD, SUB & 1--5, 13, 14, 16--21 \\
+AND, ORR & 6, 7, 16--21 \\
+LDR & 8--10, 16--23 \\
+STR & 9, 10, 16--23 \\
+BEQ taken & 11, 13--16, 18--21 \\
+BEQ not-taken & 12--14, 17, 19--21, 24 \\
+FLAGS & 3, 13, 24 \\
+INTEG & 16--21 \\
+RESET, SEQ & 22--24 và xung reset đầu mỗi test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Coverage và ngưỡng}
+Các bin chỉ tăng khi lệnh đã được thực thi \emph{và} đã qua Scoreboard. Ngưỡng tối thiểu: 7/7 lệnh; BEQ taken và not-taken;
+LDR và STR trên nhiều địa chỉ, gồm 0x00 và 0xFC, với dữ liệu 0, toàn 1, xen kẽ và giá trị khác; toán hạng bằng 0, bằng nhau,
+mẫu bit, carry, overflow, kết quả 0 và âm; ít nhất một chương trình chạy đủ các loại lệnh.
+
+%=====================================================================
+\section{Môi trường kiểm chứng}
+
+\subsection{Kiến trúc}
+Hình~\ref{fig:env} mô tả các thành phần, và Bảng~\ref{tab:comp} nêu nhiệm vụ của từng thành phần.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  blk/.style={draw,rounded corners=2pt,minimum width=2.3cm,minimum height=0.85cm,align=center},
+  arr/.style={-{Latex[length=2mm]},thick}]
+  \node[blk] (tests) {Test cases\\ \code{tests/*.svh}};
+  \node[blk,right=1.6cm of tests] (drv) {Driver};
+  \node[blk,right=1.6cm of drv,fill=gray!15] (dut) {DUT\\ \code{rtl/top}};
+  \node[blk,right=1.6cm of dut] (mon) {Monitor};
+  \node[blk,right=1.6cm of mon] (sb) {Scoreboard};
+  \node[blk,below=1.5cm of drv] (ref) {Reference Model};
+  \node[blk,below=1.5cm of sb] (cov) {Coverage};
+  \draw[arr] (tests) -- (drv);
+  \draw[arr] (drv) -- node[above,font=\scriptsize]{clk, reset} (dut);
+  \draw[arr] (dut) -- node[above,font=\scriptsize]{tín hiệu} (mon);
+  \draw[arr] (mon) -- node[above,font=\scriptsize]{quan sát} (sb);
+  \draw[arr] (drv) -- node[left]{cùng chương trình} (ref);
+  \draw[arr] (ref) -| node[pos=0.2,above]{dự đoán} (sb);
+  \draw[arr] (sb) -- node[right]{PASS/FAIL} (cov);
+\end{tikzpicture}
+\caption{Kiến trúc môi trường kiểm chứng. Sequencer trong \code{tb\_top} chạy ở sườn xuống clock.}\label{fig:env}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Các thành phần của môi trường}\label{tab:comp}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.22\columnwidth}L{0.72\columnwidth}@{}}
+\toprule
+Thành phần & Nhiệm vụ \\ \midrule
+Test cases & Chương trình và dữ liệu ban đầu bằng mini-assembler (\code{I\_ADD}, \code{I\_LDR}, \code{I\_BEQ}\ldots) trong \code{tb/tb\_pkg.sv} \\
+Driver & Tạo clock 10~ns và reset; nạp \code{imem}, \code{regfile}, \code{dmem}; phát xung reset đầu test và giữa test; chờ halt hoặc timeout \\
+Monitor & Mỗi chu kỳ lấy PC, \code{Instr}, \code{RegWrite}, \code{MemWrite}, \code{MemRead}, \code{ALUResult}, \code{PCNext}, NZCV; chụp R0--R14 và dmem \\
+Reference Model & Mô hình hành vi độc lập: tự giải mã, tự tính ALU, cờ, địa chỉ và PC kế tiếp; giữ PC, R0--R14, dmem, NZCV riêng; không dùng tín hiệu nào của DUT \\
+Scoreboard & So sánh Monitor với Reference Model ở mỗi chu kỳ và ở trạng thái cuối; in PASS/FAIL kèm giá trị DUT và EXPECTED \\
+Coverage & Bộ đếm bin, ghi \code{coverage\_summary.txt}; không dùng \code{covergroup} vì ModelSim Starter không hỗ trợ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Các quyết định thiết kế}
+\emph{Kiểm tra theo từng lệnh.} Vì một chu kỳ tương ứng một lệnh, Scoreboard so sánh toàn bộ trạng thái kiến trúc sau từng lệnh chứ không chỉ kết quả cuối.
+Lỗi được báo ngay tại lệnh gây lỗi, và do trạng thái sai còn lan ra nên cũng xuất hiện ở các chu kỳ sau; log in tối đa 12 dòng lỗi mỗi test.
+
+\emph{Thứ tự xác định.} Sequencer gọi lần lượt Monitor, Reference Model (predict), Scoreboard, Reference Model (commit), Coverage.
+Các thành phần trao đổi qua biến trong package \code{tb\_pkg}, nên không có race.
+
+\emph{Xung reset.} Xung reset được đặt cách sườn lên 1--4~ns, không cắt ngang một sườn clock. Nhờ vậy PC và cờ (reset bất đồng bộ) được xoá
+mà không làm hỏng một lệnh đang thực thi. Reference Model mô hình đúng hành vi ``reset chỉ xoá PC và NZCV''.
+
+\emph{Kết thúc test.} Mọi chương trình kết thúc bằng \code{B .}; Reference Model nhận ra lệnh này và dừng test, kèm watchdog 400 chu kỳ.
+
+%=====================================================================
+\section{Kết quả mô phỏng}
+Lệnh \code{vsim -c -do run.do} chạy trên ModelSim-Intel FPGA ASE 20.1 cho kết quả ở Bảng~\ref{tab:res}
+(bằng chứng: \code{results/test\_summary.txt}, dòng \code{VERIFICATION RESULT: PASS}).
+
+\begin{table}[t]
+\caption{Kết quả chạy toàn bộ bộ test}\label{tab:res}
+\centering\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Chỉ số & Giá trị \\ \midrule
+Số test PASS / tổng & 24 / 24 \\
+Số lệnh được thực thi và kiểm tra & 400 \\
+Số phép so sánh đạt / lỗi & 37\,146 / 0 \\
+Lỗi, cảnh báo khi biên dịch & 0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Số liệu coverage đo được (\code{results/coverage\_summary.txt}), mọi bin đều đạt ngưỡng:
+\begin{itemize}
+\item \emph{Lệnh:} ADD 111, SUB 68, AND 30, ORR 30, LDR 60, STR 42, BEQ 31 lần; dạng register 157, immediate 82, có S-bit 80.
+\item \emph{Nhánh:} BEQ taken 7, not-taken 24; nhánh tiến 6 (có 1 nhảy xa), lùi 1; \code{B} luôn nhảy 28 (gồm lệnh halt).
+\item \emph{Bộ nhớ:} 30 từ khác nhau được đọc, 27 từ được ghi; cả 0x00 và 0xFC đều được truy cập; dữ liệu 0, 0xFFFFFFFF, xen kẽ và giá trị khác cho cả LDR và STR; 3 lần ghi đè; 24 lần LDR ngay sau STR cùng địa chỉ.
+\item \emph{Toán hạng:} A=0 (33), B=0 (19), cả hai bằng 0 (6), bằng nhau (39), khác nhau (200); carry 65, overflow 12, kết quả 0 là 30, kết quả âm là 74.
+\item \emph{Tích hợp:} 6 chương trình thực thi đủ bảy loại lệnh (3 \code{INTEG\_*} và 3 \code{RANDOM\_*}); 37 lần phụ thuộc RAW; 3 xung reset giữa test.
+\end{itemize}
+
+Hình~\ref{fig:wave} là waveform của \code{INTEG\_BOOK\_TAKEN} (vẽ từ VCD, tệp \code{results/waveforms/integ\_book\_taken.png}).
+Lệnh \code{E0821003} (\code{ADD R1,R2,R3}) cho \code{Result = 100E100E}. Lệnh \code{E5806020} (STR) bật \code{MemWrite} trong khoảng 75--85~ns
+với \code{DataAdr = 00000020} và \code{WriteData = 0F0F0F0F}; lệnh \code{E5907020} (LDR) đọc lại đúng \code{0F0F0F0F}.
+Lệnh \code{E0568007} (\code{SUBS R8,R6,R7}) cho kết quả 0 nên NZCV chuyển từ \code{0000} sang \code{0110} (Z=1, C=1);
+lệnh \code{0A000000} (BEQ) đặt \code{PCSrc=1} và PC nhảy từ 0x1C sang 0x24, bỏ qua lệnh poison ở 0x20.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../results/waveforms/integ_book_taken.png}
+\caption{Waveform của test \code{INTEG\_BOOK\_TAKEN}.}\label{fig:wave}
+\end{figure*}
+
+%=====================================================================
+\section{Phát hiện lỗi và gỡ lỗi}
+
+\subsection{Kết quả với RTL gốc}
+Trên 24 test không có sai khác nào giữa DUT và Reference Model, tức là trong phạm vi bảy lệnh đã nêu CPU hoạt động đúng.
+Báo cáo không tạo lỗi giả để có nội dung ``phát hiện lỗi''.
+
+\subsection{Mutation testing}
+Một testbench chỉ báo PASS thì chưa chứng minh được khả năng phát hiện lỗi. Vì vậy các lỗi được chèn lần lượt vào RTL qua macro
+\code{BUG\_*} và toàn bộ môi trường được chạy lại (\code{sim/run\_mutants.ps1}, kết quả \code{results/mutation\_summary.txt}).
+Bảng~\ref{tab:mut} cho thấy cả bảy lỗi đều bị phát hiện.
+
+\begin{table*}[t]
+\caption{Kết quả mutation testing}\label{tab:mut}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.22\textwidth}L{0.20\textwidth}c L{0.45\textwidth}@{}}
+\toprule
+Lỗi cài vào DUT & Mô tả & Test FAIL & Lỗi đầu tiên trong log \\ \midrule
+\tn{BUG\_SUB\_AS\_ADD} & SUB chạy như ADD & 19/24 & \code{ADD\_SUB\_ZERO cyc=8 SUBS R12,R1,R3: RegWrite.data DUT=000000f0 EXPECTED=ffffff10} \\
+\tn{BUG\_AND\_AS\_OR} & AND chạy như ORR & 9/24 & \code{LOGIC\_PATTERNS cyc=1 AND R8,R2,R3: RegWrite.data DUT=ffffffff EXPECTED=aaaaaaaa} \\
+\tn{BUG\_BEQ\_INVERT} & Điều kiện EQ bị đảo & 12/24 & \code{BRANCH\_BEQ\_TAKEN cyc=2 BEQ: NextPC DUT=00000008 EXPECTED=0000000c} \\
+\tn{BUG\_BRANCH\_NO\_SHIFT} & Offset nhánh không dịch 2 bit & 24/24 & Lệnh halt \code{B .} cũng lỗi: \code{NextPC DUT=00000026 EXPECTED=00000020} \\
+\tn{BUG\_FLAGS\_IGNORE\_S} & Cờ cập nhật dù S=0 & 21/24 & \code{ADD\_SUB\_ZERO cyc=2 ADD R6,R3,R1: FLAGS(NZCV) DUT=0100 EXPECTED=0000} \\
+\tn{BUG\_LDR\_NO\_MEMTOREG} & LDR ghi địa chỉ thay vì dữ liệu & 11/24 & \code{MEM\_LD\_BASIC cyc=2 LDR R2,[R0,\#4]: RegWrite.data DUT=00000004 EXPECTED=deadbeef} \\
+\tn{BUG\_DMEM\_ALIAS} & dmem chỉ giải mã 5 bit chỉ số & 5/24 & \code{MEM\_LD\_BASIC cyc=9 LDR R9,[R0,\#252]: MemRead.data DUT=00000000 EXPECTED=cafef00d} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Một số nhận xét từ việc phân tích log:
+\begin{itemize}
+\item \tn{BUG\_DMEM\_ALIAS} chỉ bị bắt bởi \tn{MEM\_LD\_BASIC}, \tn{MEM\_ADDR\_SWEEP} và \tn{RANDOM\_*}. Test \tn{MEM\_ST\_OVERWRITE\_READBACK}, chỉ dùng địa chỉ
+$\le$ 0x20, không bắt được. Đây là lý do cần test quét địa chỉ tới 0xFC.
+\item \tn{BUG\_FLAGS\_IGNORE\_S} được thiết kế để bị \tn{BRANCH\_FLAG\_PERSIST} bắt, và còn lộ ra ở hầu hết các test nhờ so sánh NZCV mọi chu kỳ.
+\item \tn{BUG\_BRANCH\_NO\_SHIFT} làm hỏng cả lệnh \code{B .} kết thúc test nên mọi test đều FAIL.
+\end{itemize}
+
+\subsection{Quy trình gỡ lỗi}
+Khi một test FAIL: (1) đọc dòng \code{**FAIL**} đầu tiên trong \code{simulation.log}, cho biết test, chu kỳ, PC, tên trường và giá trị DUT/EXPECTED;
+(2) tra dòng \code{[MON]} cùng chu kỳ để xem lệnh và tín hiệu Monitor quan sát được; (3) mở \code{results/waveforms/*.wlf} và xem
+\code{PC, Instr, ALUResult, Result, RegWrite, MemWrite, PCSrc, Flags} tại thời điểm đó.
+Ví dụ với \tn{BUG\_SUB\_AS\_ADD}, giá trị \code{DUT=0xF0} bằng $0+\mathrm{0xF0}$ thay vì $0-\mathrm{0xF0}=\mathrm{0xFFFFFF10}$, nên ALU không đảo toán hạng $b$ khi
+\code{ALUControl[0]=1}.
+
+%=====================================================================
+\section{Hạn chế và hướng cải tiến}
+Các hạn chế của kết quả:
+\begin{itemize}
+\item Mô phỏng chạy trên ModelSim-Intel FPGA ASE 20.1, đề nêu 10.5b. Mã nguồn chỉ dùng module, task, package, packed struct và \code{string},
+không dùng class, covergroup hay assertion, nên nhiều khả năng tương thích, nhưng chưa được chạy trên 10.5b.
+\item Chỉ điều kiện AL và EQ được kiểm chứng. Hằng số có rotate, dịch thanh ghi, offset âm, \code{CMP}, \code{BL} và ghi vào R15 nằm ngoài phạm vi
+(DUT cũng không hỗ trợ đầy đủ); Reference Model báo lỗi testbench nếu chương trình dùng lệnh ngoài phạm vi.
+\item Reset chỉ được kiểm tra dưới dạng xung ngắn giữa hai sườn clock. Theo phân tích RTL (chưa mô phỏng), nếu giữ reset qua sườn clock thì lệnh tại PC=0
+vẫn có thể ghi \code{regfile} hoặc \code{dmem} vì hai khối này không có reset.
+\item Data Memory chỉ 64 từ; không kiểm tra địa chỉ không căn lề hoặc ngoài vùng.
+\item Coverage là bộ đếm thủ công, không phải functional coverage chuẩn, và không có code coverage cho RTL.
+\item Monitor và Driver truy cập DUT bằng đường dẫn phân cấp (\code{tb\_top.dut.\ldots}) nên gắn với tên instance của RTL.
+\item Mutation chỉ gồm bảy lỗi do tác giả chọn; kết quả 7/7 không có nghĩa mọi lỗi có thể có đều bị bắt.
+\end{itemize}
+
+Hướng cải tiến: thêm assertion SVA cho các bất biến (ví dụ \code{MemWrite} kéo theo không có \code{RegWrite}); dùng covergroup và code coverage khi có Questa;
+mở rộng tập lệnh (CMP, BNE, offset âm, rotate) cùng Reference Model; random có ràng buộc dài hơn với nhiều seed; kiểm tra reset đồng bộ nhiều chu kỳ;
+tách Monitor khỏi tên instance bằng \code{interface} hoặc \code{bind}.
+
+%=====================================================================
+\section{Tái lập kết quả}
+\begin{enumerate}
+\item Chạy \code{cd ARM\_Verification\textbackslash{}sim} rồi \code{vsim -c -do run.do} (vài giây). Xem \code{results/test\_summary.txt} và \code{results/coverage\_summary.txt}.
+\item Chạy từng nhóm: \code{set ARM\_PLUSARGS=+TEST=BRANCH} rồi chạy lại; xem dòng \code{[MON]} và \code{[SB ]} của \tn{BRANCH\_BEQ\_TAKEN}.
+\item Chứng minh Scoreboard bắt lỗi: \code{powershell -ExecutionPolicy Bypass -File run\_mutants.ps1}; kỳ vọng bảy dòng \code{Detected = YES}.
+\item Xem waveform: \code{vsim -view results\textbackslash{}waveforms\textbackslash{}arm\_verification.wlf}.
+\end{enumerate}
+Chi tiết các tuỳ chọn có trong \code{README.md}.
+
+\section{Kết luận}
+Môi trường kiểm chứng đáp ứng các yêu cầu tối thiểu của đề: bảy lệnh được kiểm tra, BEQ được kiểm tra cả hai hướng, LDR/STR được kiểm tra trên nhiều địa chỉ và dữ liệu,
+có chương trình tích hợp, kết luận PASS/FAIL tự động, và có log, waveform, coverage làm bằng chứng. DUT gốc vượt qua toàn bộ 24 test,
+và việc cả bảy lỗi cài thêm đều bị phát hiện cho thấy Scoreboard có khả năng bắt lỗi trong phạm vi đã nêu ở phần hạn chế.
+
+\begin{thebibliography}{1}
+\bibitem{harris} S.~L. Harris and D.~M. Harris, \emph{Digital Design and Computer Architecture: ARM Edition}. Morgan Kaufmann, 2015.
+\bibitem{sv} \emph{IEEE Standard for SystemVerilog -- Unified Hardware Design, Specification, and Verification Language}, IEEE Std 1800.
+\bibitem{proj} \emph{Project cuối kỳ: Thiết kế số và Vi xử lý ARM}, đề bài môn học (\code{Project\_Cuoi\_Ky\_Thiet\_Ke\_So\_Va\_Vi\_Xu\_Ly\_ARM.pdf}).
+\end{thebibliography}
+
+\end{document}

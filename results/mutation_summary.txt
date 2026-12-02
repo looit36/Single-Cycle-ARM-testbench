@@ -1,0 +1,13 @@
+
+Mutant              Detected FailLines Fault                                       
+------              -------- --------- -----                                       
+BUG_SUB_AS_ADD      YES            215 ALU: SUB executes as ADD                    
+BUG_AND_AS_OR       YES             96 ALU: AND executes as OR                     
+BUG_BEQ_INVERT      YES            144 condcheck: EQ condition inverted            
+BUG_BRANCH_NO_SHIFT YES             78 extend: branch offset not shifted left by 2 
+BUG_FLAGS_IGNORE_S  YES            149 decoder: flags updated even when S=0        
+BUG_LDR_NO_MEMTOREG YES            122 datapath: LDR writes address instead of data
+BUG_DMEM_ALIAS      YES             60 dmem: address aliasing (only 5 index bits)  
+
+
+
