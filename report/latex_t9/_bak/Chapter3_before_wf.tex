@@ -1,0 +1,107 @@
+\chapter{Test plan và test case}
+
+\section{Quy ước chung}
+\begin{itemize}
+  \item \textbf{Đầu vào:} nội dung $R_0$--$R_{14}$ và Data Memory ban đầu do test khai báo. Mỗi test bắt đầu bằng một xung reset.
+  \item \textbf{Kết thúc:} chương trình kết thúc bằng lệnh \texttt{B .} (halt), có watchdog 400 chu kỳ.
+  \item \textbf{Tiêu chí PASS:} mọi chu kỳ, DUT khớp Reference Model về PC, lệnh, thanh ghi, cờ NZCV, Data Memory, RegWrite, MemWrite, MemRead và NextPC.
+\end{itemize}
+
+\section{Bảng tổng hợp test case}
+% TODO: điền đủ 24 test từ results/test_summary.txt
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{|l|c|c|c|p{4.3cm}|}
+\caption{Tổng hợp test case (trích từ \texttt{results/test\_summary.txt})} \\
+\hline
+\textbf{Test} & \textbf{Kết quả} & \textbf{Chu kỳ} & \textbf{Checks} & \textbf{Yêu cầu} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Test} & \textbf{Kết quả} & \textbf{Chu kỳ} & \textbf{Checks} & \textbf{Yêu cầu} \\
+\hline
+\endhead
+\texttt{ADD\_SUB\_ZERO} & PASS & 9 & 871 & ADD, SUB, OPZERO \\ \hline
+\texttt{ADD\_SUB\_EQUAL} & PASS & 7 & 695 & ADD, SUB, OPEQ \\ \hline
+\texttt{ADD\_SUB\_SIGNED\_BOUNDARY} & PASS & 12 & 1135 & ADD, SUB, BOUNDARY \\ \hline
+\texttt{ADD\_SUB\_ALL\_DEST} & PASS & 16 & 1487 & ADD, SUB, DEST \\ \hline
+\texttt{ADD\_SUB\_RAW\_CHAIN} & PASS & 9 & 871 & ADD, SUB, RAW \\ \hline
+\texttt{LOGIC\_PATTERNS} & PASS & 14 & 1311 & AND, ORR, PATTERN \\ \hline
+\texttt{LOGIC\_IMM\_ONE\_OPERAND} & PASS & 9 & 871 & AND, ORR, OPZERO, IMM \\ \hline
+\texttt{MEM\_LD\_BASIC} & PASS & 14 & 1337 & LDR, MEMADDR, PATTERN \\ \hline
+\texttt{MEM\_ST\_OVERWRITE\_READBACK} & PASS & 15 & 1413 & STR, LDR, OVERWRITE \\ \hline
+\texttt{MEM\_ADDR\_SWEEP} & PASS & 27 & 2481 & STR, LDR, MEMADDR \\ \hline
+\texttt{BRANCH\_BEQ\_TAKEN} & PASS & 6 & 603 & BEQ, TAKEN, PC \\ \hline
+\texttt{BRANCH\_BEQ\_NOT\_TAKEN} & PASS & 12 & 1129 & BEQ, NOTTAKEN, PC \\ \hline
+\texttt{BRANCH\_FLAG\_PERSIST} & PASS & 11 & 1043 & BEQ, FLAGS, TAKEN, NOTTAKEN \\ \hline
+\texttt{BRANCH\_LOOP\_BACKWARD} & PASS & 13 & 1213 & BEQ, TAKEN, NOTTAKEN, BACKWARD \\ \hline
+\texttt{BRANCH\_BEQ\_BACKWARD\_TAKEN} & PASS & 7 & 689 & BEQ, TAKEN, BACKWARD \\ \hline
+\texttt{INTEG\_BOOK\_TAKEN} & PASS & 10 & 959 & INTEG, TAKEN \\ \hline
+\texttt{INTEG\_BOOK\_NOT\_TAKEN} & PASS & 11 & 1047 & INTEG, NOTTAKEN \\ \hline
+\texttt{INTEG\_DATA\_FLOW} & PASS & 18 & 1675 & INTEG, RAW, TAKEN \\ \hline
+\texttt{RANDOM\_1} & PASS & 49 & 4395 & RANDOM, INTEG \\ \hline
+\texttt{RANDOM\_2} & PASS & 49 & 4387 & RANDOM, INTEG \\ \hline
+\texttt{RANDOM\_3} & PASS & 49 & 4393 & RANDOM, INTEG \\ \hline
+\texttt{RESET\_MID\_RETAIN} & PASS & 11 & 1049 & RESET, SEQ \\ \hline
+\texttt{RESET\_MID\_REINIT} & PASS & 12 & 1137 & RESET, SEQ \\ \hline
+\texttt{RESET\_FLAGS\_CLEAR} & PASS & 10 & 955 & RESET, FLAGS, BEQ \\ \hline
+\end{longtable}
+\endgroup
+
+% =====================================================================
+% VÍ DỤ ĐÃ ĐIỀN ĐẦY ĐỦ: dùng làm khuôn cho các test khác
+% =====================================================================
+\testcase{BRANCH\_BEQ\_TAKEN}
+  {REQ-BEQ, REQ-TAKEN, REQ-PC}
+  {Kiểm tra BEQ nhảy đúng khi $Z=1$ và các lệnh bị nhảy qua không được thực thi.}
+  {$R_1=R_2=5$, $R_3=7$.}
+  {\texttt{SUBS R4,R1,R2} ($Z=1$); \texttt{BEQ} nhảy qua 1 lệnh; lệnh poison \texttt{ADD R12,R12,\#1}; \texttt{ADD R5,R1,R2}; \texttt{BEQ} nhảy qua 4 lệnh; 4 lệnh poison; \texttt{ADD R6,R3,R1}.}
+  {$R_4=0$ và $Z=1$; $R_5=10$; $R_6=12$; $R_{12}=0$ (mọi lệnh poison bị bỏ qua). BEQ tại \texttt{0x04} (offset 0) nhảy tới $4+8+0=\texttt{0x0C}$; BEQ tại \texttt{0x10} (offset 3) nhảy tới $16+8+12=\texttt{0x24}$.}
+  {\texttt{PC}, \texttt{Instr}, \texttt{ALUResult}, NZCV, \texttt{RegWrite}, \texttt{NextPC}.}
+  {Mọi chu kỳ DUT khớp Reference Model; dòng tổng kết test là \texttt{PASS} và \texttt{errors=0}.}
+
+\subsection*{Minh chứng log}
+\begin{lstlisting}[style=simlog]
+# [SB ] PASS   BRANCH_BEQ_TAKEN cyc=1 PC=00000000 SUBS R4, R1, R2
+# [SB ] PASS   BRANCH_BEQ_TAKEN cyc=2 PC=00000004 BEQ 0 (PC+8+4*0)
+# [SB ] PASS   BRANCH_BEQ_TAKEN cyc=3 PC=0000000c ADD R5, R1, R2
+# [SB ] PASS   BRANCH_BEQ_TAKEN cyc=4 PC=00000010 BEQ 3 (PC+8+4*3)
+# [SB ] PASS   BRANCH_BEQ_TAKEN cyc=5 PC=00000024 ADD R6, R3, R1
+# [SB ] TEST BRANCH_BEQ_TAKEN             : PASS  (cycles=6 checks=603 errors=0)
+\end{lstlisting}
+
+\subsection*{Minh chứng waveform}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.95\textwidth]{branch_beq_taken.png}
+    \fbox{\parbox{0.85\textwidth}{\centering [Chèn ảnh waveform \texttt{BRANCH\_BEQ\_TAKEN} tại đây:\\ PC nhảy 0x04 $\rightarrow$ 0x0C và 0x10 $\rightarrow$ 0x24]}}
+    \caption{Waveform test \texttt{BRANCH\_BEQ\_TAKEN}}
+    \label{fig:wf_beq_taken}
+\end{figure}
+
+% =====================================================================
+% KHUÔN TRỐNG: sao chép đoạn dưới cho mỗi test cần mô tả
+% =====================================================================
+\testcase{TÊN\_TEST}
+  {REQ-...}
+  {[mục tiêu]}
+  {[dữ liệu đầu vào]}
+  {[chuỗi lệnh]}
+  {[kết quả kỳ vọng, tính tay]}
+  {[tín hiệu quan sát]}
+  {[tiêu chí PASS/FAIL]}
+
+\subsection*{Minh chứng log}
+\begin{lstlisting}[style=simlog]
+[paste verbatim lines from results/simulation.log here]
+\end{lstlisting}
+
+\subsection*{Minh chứng waveform}
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.85\textwidth}{\centering [Chèn ảnh waveform]}}
+    \caption{Waveform test \texttt{TÊN\_TEST}}
+\end{figure}

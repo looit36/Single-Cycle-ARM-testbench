@@ -3,7 +3,7 @@
 \section{Mục tiêu và phạm vi}
 \begin{itemize}
   \item \textbf{Nhiệm vụ:} xây dựng môi trường kiểm chứng độc lập cho CPU ARM Single-Cycle hỗ trợ 7 lệnh, viết bằng SystemVerilog và mô phỏng trên ModelSim.
-  \item \textbf{Phạm vi:} chỉ kiểm chứng kiến trúc Single-Cycle (Chương 5, 6 và 7 giáo trình Harris \& Harris~\cite{harris}); không bao gồm Multicycle và Pipelined.
+  \item \textbf{Phạm vi:} chỉ kiểm chứng kiến trúc Single-Cycle (Chương 5, 6 và 7 giáo trình Harris \& Harris~\cite{harris}), không bao gồm Multicycle và Pipelined.
   \item \textbf{Sản phẩm:} testbench (Driver, Monitor, Reference Model, Scoreboard, Coverage), các test case, log PASS/FAIL, waveform và coverage summary.
 \end{itemize}
 
@@ -62,3 +62,35 @@ ALUControl & Chọn phép toán của ALU: \texttt{00} cộng (ADD, dùng chung 
 PCSrc      & Chọn \texttt{PCNext}: \texttt{0} chọn \texttt{PCPlus4}, \texttt{1} chọn \texttt{Result} khi rẽ nhánh (lệnh B hoặc ghi vào \texttt{R15}) và thỏa \texttt{CondEx = 1}. \\ \hline
 \end{tabular}
 \end{table}
+
+\section{Luồng thực thi từng loại lệnh}
+Trong bộ xử lý Single-Cycle, mỗi lệnh hoàn tất trong đúng một chu kỳ xung nhịp qua năm chặng nối tiếp bằng mạch tổ hợp. Ở chặng \textbf{Fetch}, thanh ghi \texttt{PC} đưa địa chỉ tới Instruction Memory để lấy lệnh \texttt{Instr}. Ở chặng \textbf{Decode}, khối \texttt{controller} giải mã \texttt{Instr[31:12]} tạo các tín hiệu điều khiển, đồng thời Register File đọc toán hạng từ \texttt{RA1}, \texttt{RA2} và khối \texttt{extend} mở rộng hằng số \texttt{ExtImm}. Ở chặng \textbf{Execute}, khối \texttt{alu} tính \texttt{ALUResult} và \texttt{ALUFlags} từ \texttt{SrcA}, \texttt{SrcB}. Ở chặng \textbf{Memory}, Data Memory đọc \texttt{ReadData} (với \texttt{LDR}) hoặc chuẩn bị ghi \texttt{WriteData} (với \texttt{STR}) tại địa chỉ \texttt{ALUResult}. Ở chặng \textbf{Writeback}, bộ dồn kênh \texttt{resmux} chọn \texttt{Result} đưa về Register File, và tại cạnh lên xung nhịp kế tiếp (\texttt{posedge clk}), mạch đồng thời chốt \texttt{PCNext} vào \texttt{PC}, ghi thanh ghi đích, ghi bộ nhớ dữ liệu và cập nhật thanh ghi cờ nếu được cho phép.
+
+Bảng~\ref{tab:exec_flow} tổng hợp đường đi dữ liệu và giá trị các tín hiệu điều khiển cho từng nhóm lệnh, lấy trực tiếp từ bảng \texttt{controls} trong module \texttt{decoder} (\texttt{rtl/arm.sv}) và bộ giải mã ALU. Riêng với lệnh \texttt{BEQ} (\texttt{Cond = 4'b0000}), \texttt{decoder} đặt \texttt{Branch = 1} nên \texttt{PCS = 1}, còn module \texttt{condcheck} kiểm tra cờ \texttt{Z} để xuất \texttt{CondEx = zero}. Do đó \texttt{PCSrc = PCS \& CondEx = Z}. Với các lệnh không điều kiện (\texttt{Cond = 4'b1110}), \texttt{condcheck} luôn giữ \texttt{CondEx = 1}.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{4.6cm}|c|c|c|c|c|c|c|c|}
+\caption{Luồng dữ liệu và tín hiệu điều khiển theo từng loại lệnh (theo \texttt{rtl/arm.sv})}
+\label{tab:exec_flow} \\
+\hline
+\textbf{Loại lệnh} & \textbf{Đường đi dữ liệu tóm tắt} & \textbf{\shortstack{Reg\\Write}} & \textbf{\shortstack{Mem\\Write}} & \textbf{\shortstack{Mem\\toReg}} & \textbf{\shortstack{ALU\\Src}} & \textbf{\shortstack{Imm\\Src}} & \textbf{\shortstack{Reg\\Src}} & \textbf{\shortstack{ALU\\Control}} & \textbf{\shortstack{PC\\Src}} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Loại lệnh} & \textbf{Đường đi dữ liệu tóm tắt} & \textbf{\shortstack{Reg\\Write}} & \textbf{\shortstack{Mem\\Write}} & \textbf{\shortstack{Mem\\toReg}} & \textbf{\shortstack{ALU\\Src}} & \textbf{\shortstack{Imm\\Src}} & \textbf{\shortstack{Reg\\Src}} & \textbf{\shortstack{ALU\\Control}} & \textbf{\shortstack{PC\\Src}} \\
+\hline
+\endhead
+\texttt{ADD/SUB/\allowbreak AND/ORR} (thanh ghi) & \texttt{Rn} $\to$ \texttt{SrcA}, \texttt{Rm} $\to$ \texttt{WriteData} $\to$ \texttt{SrcB}, ALU tính \texttt{ALUResult} $\to$ \texttt{Result} $\to$ \texttt{Rd}; cập nhật cờ khi \texttt{S=1}. & 1 & 0 & 0 & 0 & \texttt{00} & \texttt{00} & \texttt{00..11} & 0 \\ \hline
+\texttt{ADD/SUB/\allowbreak AND/ORR} (immediate) & \texttt{Rn} $\to$ \texttt{SrcA}, \texttt{ExtImm} (imm8) $\to$ \texttt{SrcB}, ALU tính \texttt{ALUResult} $\to$ \texttt{Result} $\to$ \texttt{Rd}; cập nhật cờ khi \texttt{S=1}. & 1 & 0 & 0 & 1 & \texttt{00} & \texttt{00} & \texttt{00..11} & 0 \\ \hline
+\texttt{LDR} & \texttt{Rn} $\to$ \texttt{SrcA}, \texttt{ExtImm} (imm12) $\to$ \texttt{SrcB}, ALU cộng ra địa chỉ, Data Memory đọc \texttt{ReadData} $\to$ \texttt{Result} $\to$ \texttt{Rd}. & 1 & 0 & 1 & 1 & \texttt{01} & \texttt{00} & \texttt{00} & 0 \\ \hline
+\texttt{STR} & \texttt{Rn} $\to$ \texttt{SrcA}, \texttt{ExtImm} (imm12) $\to$ \texttt{SrcB}, ALU cộng ra địa chỉ; \texttt{RA2=Rd} đọc \texttt{WriteData} ghi vào Data Memory. & 0 & 1 & 1* & 1 & \texttt{01} & \texttt{10} & \texttt{00} & 0 \\ \hline
+\texttt{BEQ} & \texttt{RA1=R15} lấy \texttt{PCPlus8} $\to$ \texttt{SrcA}, \texttt{ExtImm} (imm24$\ll$2) $\to$ \texttt{SrcB}, ALU cộng ra địa chỉ đích $\to$ \texttt{Result} $\to$ \texttt{PCNext} khi \texttt{Z=1}. & 0 & 0 & 0 & 1 & \texttt{10} & \texttt{01} & \texttt{00} & \texttt{Z} \\ \hline
+\end{longtable}
+\noindent\textit{*Ghi chú:} Với lệnh \texttt{STR}, mã \texttt{controls = 10'b1001110100} trong \texttt{rtl/arm.sv} gán \texttt{MemtoReg = 1}, nhưng giá trị này không ảnh hưởng vì \texttt{RegWrite = 0}.
+\endgroup
+
+Cơ chế tính địa chỉ đích của lệnh \texttt{BEQ} liên hệ trực tiếp với hai bộ cộng \texttt{PCPlus4} và \texttt{PCPlus8} trên Hình~\ref{fig:datapath}. Theo kiến trúc ARMv4, khi đọc thanh ghi \texttt{R15}, Register File trả về giá trị $\texttt{PCPlus8} = \texttt{PC} + 8$ (thể hiện qua ngõ vào \texttt{r15} của \texttt{u\_rf} trong \texttt{rtl/datapath.sv}). Với lệnh \texttt{BEQ}, tín hiệu \texttt{RegSrc[0] = 1} chọn \texttt{RA1 = 4'b1111} để đưa \texttt{PCPlus8} vào \texttt{SrcA}, còn khối \texttt{extend} với \texttt{ImmSrc = 2'b10} mở rộng dấu 24 bit offset và dịch trái 2 bit thành $4 \times \text{imm24}$ đưa vào \texttt{SrcB}. ALU thực hiện phép cộng tạo địa chỉ đích $\texttt{PC}_{\text{đích}} = \texttt{PC} + 8 + 4 \times \text{imm24}$ rồi đưa qua \texttt{Result} tới ngõ vào \texttt{1} của \texttt{pcmux}. Khi cờ $Z=1$, \texttt{PCSrc = 1} chọn địa chỉ đích này nạp vào \texttt{PC} ở cạnh lên kế tiếp. Ngược lại, khi $Z=0$, \texttt{PCSrc = 0} giữ \texttt{PCPlus4} để chạy lệnh kế tiếp.

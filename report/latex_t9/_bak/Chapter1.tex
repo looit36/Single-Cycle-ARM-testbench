@@ -1,0 +1,64 @@
+\chapter{Tổng quan và phân tích thiết kế}
+
+\section{Mục tiêu và phạm vi}
+\begin{itemize}
+  \item \textbf{Nhiệm vụ:} xây dựng môi trường kiểm chứng độc lập cho CPU ARM Single-Cycle hỗ trợ 7 lệnh, viết bằng SystemVerilog và mô phỏng trên ModelSim.
+  \item \textbf{Phạm vi:} chỉ kiểm chứng kiến trúc Single-Cycle (Chương 5, 6 và 7 giáo trình Harris \& Harris~\cite{harris}), không bao gồm Multicycle và Pipelined.
+  \item \textbf{Sản phẩm:} testbench (Driver, Monitor, Reference Model, Scoreboard, Coverage), các test case, log PASS/FAIL, waveform và coverage summary.
+\end{itemize}
+
+\section{Tập lệnh cần kiểm chứng}
+\renewcommand{\arraystretch}{1.5}
+\begin{table}[H]
+\centering
+\caption{Bảy lệnh được kiểm chứng (tên lệnh theo ARM)}
+\begin{tabular}{|c|c|p{7cm}|}
+\hline
+\textbf{Lệnh} & \textbf{Tên trong đề} & \textbf{Chức năng và điều cần quan sát} \\
+\hline
+ADD  & ADD & $R_d = R_n + Src2$; kết quả và thanh ghi đích \\
+\hline
+SUB  & SUB & $R_d = R_n - Src2$; kết quả và thanh ghi đích \\
+\hline
+AND  & AND & AND từng bit; kết quả logic \\
+\hline
+ORR  & OR  & OR từng bit; kết quả logic \\
+\hline
+LDR  & LD  & Đọc Data Memory tại $R_n + imm12$; địa chỉ, dữ liệu, thanh ghi nhận \\
+\hline
+STR  & ST  & Ghi Data Memory; MemWrite, địa chỉ, dữ liệu \\
+\hline
+BEQ  & BEQ & Nhảy khi cờ $Z=1$; $PC_{next}=PC+8+4\cdot offset$ khi taken, $PC+4$ khi not-taken \\
+\hline
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Lưu ý:} ARM không có lệnh so sánh hai thanh ghi trong chính BEQ. Muốn so sánh phải dùng \texttt{SUBS} (hoặc \texttt{CMP}) trước để cập nhật cờ $Z$.
+
+\section{Datapath và Controller}
+\begin{landscape}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{datapath.pdf}
+    \caption{Datapath của CPU ARM Single-Cycle}
+    \label{fig:datapath}
+\end{figure}
+\end{landscape}
+
+\begin{table}[H]
+\centering
+\caption{Tín hiệu điều khiển chính (điền theo \texttt{rtl/arm.sv})}
+\begin{tabular}{|c|p{10cm}|}
+\hline
+\textbf{Tín hiệu} & \textbf{Ý nghĩa} \\
+\hline
+RegWrite   & Cho phép ghi \texttt{Result} vào thanh ghi đích (\texttt{Instr[15:12]}) trong Register File khi \texttt{CondEx = 1} (tích cực với lệnh DP và LDR). \\ \hline
+MemWrite   & Cho phép ghi \texttt{WriteData} vào Data Memory tại địa chỉ \texttt{ALUResult} khi \texttt{CondEx = 1} (chỉ tích cực với lệnh STR). \\ \hline
+MemtoReg   & Chọn nguồn cho \texttt{Result}: \texttt{0} chọn \texttt{ALUResult} (lệnh DP), \texttt{1} chọn \texttt{ReadData} từ Data Memory (lệnh LDR). \\ \hline
+ALUSrc     & Chọn toán hạng \texttt{SrcB} cho ALU: \texttt{0} chọn \texttt{WriteData} từ Register File (DP register), \texttt{1} chọn \texttt{ExtImm} (DP immediate, LDR, STR, B). \\ \hline
+ImmSrc     & Chọn chế độ mở rộng hằng số của khối Extend: \texttt{00} imm8 (DP), \texttt{01} imm12 (LDR/STR), \texttt{10} offset 24-bit có dấu dịch trái 2 bit (lệnh B). \\ \hline
+RegSrc     & Chọn địa chỉ đọc Register File: \texttt{RegSrc[0]=1} chọn \texttt{R15} cho \texttt{RA1} (lệnh B); \texttt{RegSrc[1]=1} chọn \texttt{Instr[15:12]} cho \texttt{RA2} (lệnh STR). \\ \hline
+ALUControl & Chọn phép toán của ALU: \texttt{00} cộng (ADD, dùng chung cho LDR/STR/B), \texttt{01} trừ (SUB), \texttt{10} AND, \texttt{11} ORR. \\ \hline
+PCSrc      & Chọn \texttt{PCNext}: \texttt{0} chọn \texttt{PCPlus4}, \texttt{1} chọn \texttt{Result} khi rẽ nhánh (lệnh B hoặc ghi vào \texttt{R15}) và thỏa \texttt{CondEx = 1}. \\ \hline
+\end{tabular}
+\end{table}

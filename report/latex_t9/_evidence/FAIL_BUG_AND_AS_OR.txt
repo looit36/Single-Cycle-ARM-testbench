@@ -1,0 +1,7 @@
+# [SB ] **FAIL** LOGIC_PATTERNS cyc=1 PC=00000000  RegWrite.data : DUT=ffffffff  EXPECTED=aaaaaaaa
+# [SB ] **FAIL** LOGIC_PATTERNS cyc=2 PC=00000004  R8(state) : DUT=ffffffff  EXPECTED=aaaaaaaa
+# [SB ] **FAIL** LOGIC_PATTERNS cyc=3 PC=00000008  R8(state) : DUT=ffffffff  EXPECTED=aaaaaaaa
+# [SB ] **FAIL** LOGIC_PATTERNS cyc=3 PC=00000008  RegWrite.data : DUT=ffffffff  EXPECTED=00000000
+# [SB ] **FAIL** LOGIC_PATTERNS cyc=4 PC=0000000c  R8(state) : DUT=ffffffff  EXPECTED=aaaaaaaa
+...
+# [SB ] TEST LOGIC_PATTERNS               : FAIL  (cycles=14 checks=1311 errors=43)

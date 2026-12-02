@@ -1,0 +1,7 @@
+# [SB ] **FAIL** MEM_LD_BASIC cyc=2 PC=00000004  RegWrite.data : DUT=00000004  EXPECTED=deadbeef
+# [SB ] **FAIL** MEM_LD_BASIC cyc=3 PC=00000008  R2(state) : DUT=00000004  EXPECTED=deadbeef
+# [SB ] **FAIL** MEM_LD_BASIC cyc=3 PC=00000008  RegWrite.data : DUT=00000008  EXPECTED=aaaaaaaa
+# [SB ] **FAIL** MEM_LD_BASIC cyc=4 PC=0000000c  R2(state) : DUT=00000004  EXPECTED=deadbeef
+# [SB ] **FAIL** MEM_LD_BASIC cyc=4 PC=0000000c  R3(state) : DUT=00000008  EXPECTED=aaaaaaaa
+...
+# [SB ] TEST MEM_LD_BASIC                 : FAIL  (cycles=14 checks=1337 errors=102)
