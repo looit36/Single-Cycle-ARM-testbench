@@ -18,6 +18,10 @@ description: Use this skill whenever writing or editing prose (reports, LaTeX ch
 8. Câu dài ngắn đan xen. Ưu tiên câu chủ động, chủ ngữ rõ, động từ cụ thể ("Driver nạp lệnh vào bộ nhớ" thay cho "Driver chịu trách nhiệm cho việc nạp lệnh").
 9. Dùng số liệu và tên cụ thể (tên test, tên file, số chu kỳ) thay vì nhận xét chung chung.
 10. Tên khối, tên tín hiệu giữ nguyên bằng \texttt{}. Không thêm biểu tượng, không in đậm tràn lan.
+11. Thuật ngữ thống nhất: một khái niệm dùng một tên cố định xuyên suốt báo cáo (ví dụ luôn là 	exttt{Scoreboard}, không lúc là "giám khảo", lúc là "bộ so sánh"). Các ví dụ đời thường (người ra đề, camera, đáp án mẫu, giám khảo) chỉ dùng MỘT lần ở chỗ giới thiệu khối, sau đó dùng tên kỹ thuật.
+12. Từ viết tắt phải được định nghĩa ở lần dùng đầu tiên trong báo cáo (ví dụ "Design Under Test (DUT)", "Read After Write (RAW)"): chỉ viết đúng nghĩa có trong tài liệu, không bịa. Từ quen thuộc của ngành (CPU, ALU, PC, ARM) không cần định nghĩa.
+
+(Quy tắc 11 và 12 tham khảo mục Writing Quality Check của academic-research-skills, Cheng-I Wu, CC BY-NC 4.0.)
 
 ## Khi sửa file có sẵn
 - Tìm bằng grep: `—`, `–`, `---`, và các cụm ở mục 4. Sửa hết.

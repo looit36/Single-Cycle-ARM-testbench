@@ -29,11 +29,11 @@ Integration & 6 chương trình thực thi đủ 7 loại lệnh \\ \hline
 
 \section{Các ca FAIL: mutation test có minh chứng}
 
-\subsection{Mục đích chèn lỗi có chủ đích}
-Một testbench luôn báo PASS chưa đủ để kết luận DUT đúng, vì có thể chính bộ kiểm tra đã bỏ sót trường hợp sai. Nhóm chèn 7 lỗi độc lập vào RTL thông qua các macro \texttt{BUG\_*} trong \texttt{rtl/arm.sv}, \texttt{rtl/datapath.sv} và \texttt{rtl/top.sv}. Mỗi lần biên dịch chỉ bật một macro để kiểm tra xem \texttt{Scoreboard} có phát hiện đúng sai lệch so với \texttt{Reference Model} hay không.
+\subsection{Mục đích sử dụng mutant}
+Một testbench luôn báo PASS chưa đủ để kết luận DUT đúng, vì có thể chính Scoreboard đã bỏ sót trường hợp sai. Nhóm tạo 7 mutant độc lập trong RTL thông qua các macro \texttt{BUG\_*} trong \texttt{rtl/arm.sv}, \texttt{rtl/datapath.sv} và \texttt{rtl/top.sv}. Mỗi lần biên dịch chỉ bật một macro để kiểm tra xem Scoreboard có phát hiện đúng sai lệch so với Reference Model hay không.
 
 \subsection{Bảng tổng hợp kết quả 7 mutant}
-Tất cả 7/7 mutant đều bị phát hiện (\texttt{Detected = YES}) theo \texttt{results/mutation\_summary.txt}. Bảng~\ref{tab:mutation_summary} tóm tắt loại lỗi, ca kiểm thử dùng để minh họa và tổng số dòng FAIL ghi nhận được.
+Tất cả 7/7 mutant đều bị phát hiện (\texttt{Detected = YES}) theo \texttt{results/mutation\_summary.txt}. Bảng~\ref{tab:mutation_summary} tóm tắt loại lỗi, test dùng để minh họa và tổng số dòng FAIL ghi nhận được.
 
 \begin{table}[H]
 \centering
@@ -55,147 +55,60 @@ Tất cả 7/7 mutant đều bị phát hiện (\texttt{Detected = YES}) theo \t
 \end{tabular}
 \end{table}
 
-\subsection{Mutant \texttt{BUG\_SUB\_AS\_ADD} (test \texttt{ADD\_SUB\_ZERO})}
-\textbf{Lỗi được chèn:} Trong module \texttt{alu} thuộc \texttt{rtl/datapath.sv}, bộ cộng tính trực tiếp \texttt{a + b} thay vì bù hai theo \texttt{ALUControl[0]}, làm lệnh \texttt{SUB} chạy như \texttt{ADD}.
+\subsection{Hai ca FAIL có minh chứng log và waveform}
+Hai mutant dưới đây đại diện cho lỗi datapath (dữ liệu sai) và lỗi điều khiển (PC sai). Log đầy đủ của từng mutant nằm trong thư mục \texttt{results/\allowbreak mutants/}, bảng tổng hợp nằm trong \texttt{results/\allowbreak mutation\_\allowbreak summary.txt}.
 
-\textbf{Hiện tượng (log FAIL):}
+\textbf{\texttt{BUG\_SUB\_AS\_ADD} (test \texttt{ADD\_SUB\_ZERO}).} Trong module \texttt{alu} (\texttt{rtl/datapath.sv}), bộ cộng tính \texttt{a + b} thay vì bù hai theo \texttt{ALUControl[0]}, nên \texttt{SUB} chạy như \texttt{ADD}.
 \begin{lstlisting}[style=simlog]
 [SB ] **FAIL** ADD_SUB_ZERO cyc=8 PC=0000001c  RegWrite.data : DUT=000000f0  EXPECTED=ffffff10
-[SB ] **FAIL** ADD_SUB_ZERO cyc=9 PC=00000020  R12(state) : DUT=000000f0  EXPECTED=ffffff10
+...
 [SB ] **FAIL** ADD_SUB_ZERO cyc=9 PC=00000020  FLAGS(NZCV) : DUT=00000000  EXPECTED=00000008
-[SB ] **FAIL** ADD_SUB_ZERO cyc=9 PC=00000020  FINAL.FLAGS : DUT=00000000  EXPECTED=00000008
-[SB ] **FAIL** ADD_SUB_ZERO cyc=9 PC=00000020  FINAL.R12 : DUT=000000f0  EXPECTED=ffffff10
 ...
 [SB ] TEST ADD_SUB_ZERO                 : FAIL  (cycles=9 checks=871 errors=5)
 \end{lstlisting}
-
-\textbf{Waveform:} Trên Hình~\ref{fig:wf_BUG_SUB_AS_ADD}, \texttt{PC} và \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc} khớp nhau suốt quá trình chạy từ \texttt{00000000} đến \texttt{00000020}. Tại \texttt{cyc=8} (\texttt{PC=0000001c}, \texttt{Instr=e051c003}), tín hiệu \texttt{Result} và \texttt{DataAdr} cho ra \texttt{000000f0} thay vì \texttt{ffffff10}. Sang \texttt{cyc=9}, cờ \texttt{Flags} giữ giá trị \texttt{0000} thay vì \texttt{1000} như kỳ vọng.
+Trên Hình~\ref{fig:wf_BUG_SUB_AS_ADD}, \texttt{PC} và \texttt{ref\_pc} khớp nhau suốt quá trình chạy, nhưng ở \texttt{cyc=8} (\texttt{Instr=e051c003}) \texttt{Result} là \texttt{000000f0} thay vì \texttt{ffffff10}. Scoreboard báo lệch ngay ở trường \texttt{RegWrite.data}, sang \texttt{cyc=9} cờ \texttt{NZCV} cũng lệch.
 
 \wavefig{images/wf_FAIL_BUG_SUB_AS_ADD.png}{Waveform khi bật \texttt{BUG\_SUB\_AS\_ADD} trên test \texttt{ADD\_SUB\_ZERO}}{fig:wf_BUG_SUB_AS_ADD}
 
-\textbf{Giải thích:} \texttt{Reference Model} tính đúng phép trừ ra \texttt{ffffff10} và gán vào \texttt{exp\_\allowbreak txn.\allowbreak reg\_\allowbreak data}. Tại \texttt{cyc=8}, \texttt{Scoreboard} so sánh \texttt{RegWrite.\allowbreak data} phát hiện DUT ghi \texttt{000000f0} nên báo lỗi ngay, sau đó \texttt{R12(state)} và \texttt{FLAGS(NZCV)} tiếp tục báo lệch ở \texttt{cyc=9}.
-
-\subsection{Mutant \texttt{BUG\_AND\_AS\_OR} (test \texttt{LOGIC\_PATTERNS})}
-\textbf{Lỗi được chèn:} Trong nhánh \texttt{2'b10} của module \texttt{alu} thuộc \texttt{rtl/datapath.sv}, phép \texttt{a \& b} bị thay bằng \texttt{a | b}, làm mọi lệnh \texttt{AND} chạy như \texttt{ORR}.
-
-\textbf{Hiện tượng (log FAIL):}
-\begin{lstlisting}[style=simlog]
-[SB ] **FAIL** LOGIC_PATTERNS cyc=1 PC=00000000  RegWrite.data : DUT=ffffffff  EXPECTED=aaaaaaaa
-[SB ] **FAIL** LOGIC_PATTERNS cyc=2 PC=00000004  R8(state) : DUT=ffffffff  EXPECTED=aaaaaaaa
-[SB ] **FAIL** LOGIC_PATTERNS cyc=3 PC=00000008  R8(state) : DUT=ffffffff  EXPECTED=aaaaaaaa
-[SB ] **FAIL** LOGIC_PATTERNS cyc=3 PC=00000008  RegWrite.data : DUT=ffffffff  EXPECTED=00000000
-[SB ] **FAIL** LOGIC_PATTERNS cyc=4 PC=0000000c  R8(state) : DUT=ffffffff  EXPECTED=aaaaaaaa
-...
-[SB ] TEST LOGIC_PATTERNS               : FAIL  (cycles=14 checks=1311 errors=43)
-\end{lstlisting}
-
-\textbf{Waveform:} Trên Hình~\ref{fig:wf_BUG_AND_AS_OR}, \texttt{PC} và \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc} bám sát nhau qua toàn bộ 14 chu kỳ từ \texttt{00000000} đến \texttt{00000034}. Tuy nhiên ngay tại \texttt{cyc=1} (\texttt{PC=00000000}, \texttt{Instr=e0028003}), khi \texttt{RegWrite} lên \texttt{1}, ngõ ra \texttt{Result} mang giá trị \texttt{ffffffff} thay vì \texttt{aaaaaaaa}. Độ lệch lặp lại ở các lệnh \texttt{AND} kế tiếp như tại \texttt{cyc=3}.
-
-\wavefig{images/wf_FAIL_BUG_AND_AS_OR.png}{Waveform khi bật \texttt{BUG\_AND\_AS\_OR} trên test \texttt{LOGIC\_PATTERNS}}{fig:wf_BUG_AND_AS_OR}
-
-\textbf{Giải thích:} Ở \texttt{cyc=1}, \texttt{Reference Model} tính \texttt{a \& b} ra \texttt{aaaaaaaa}, còn \texttt{Scoreboard} bắt ngay giá trị \texttt{ffffffff} từ DUT qua kiểm tra \texttt{RegWrite.\allowbreak data}. Từ \texttt{cyc=2} trở đi, \texttt{R8(state)} liên tục lệch vì \texttt{ref\_\allowbreak regs[8]} giữ kết quả đúng.
-
-\subsection{Mutant \texttt{BUG\_BEQ\_INVERT} (test \texttt{BRANCH\_BEQ\_TAKEN})}
-\textbf{Lỗi được chèn:} Trong module \texttt{condcheck} thuộc \texttt{rtl/arm.sv}, điều kiện \texttt{EQ} (\texttt{4'b0000}) bị đảo từ \texttt{zero} thành $\sim$\texttt{zero}, khiến \texttt{BEQ} không nhảy khi \texttt{Z=1}.
-
-\textbf{Hiện tượng (log FAIL):}
+\textbf{\texttt{BUG\_BEQ\_INVERT} (test \texttt{BRANCH\_BEQ\_TAKEN}).} Trong module \texttt{condcheck} (\texttt{rtl/arm.sv}), điều kiện \texttt{EQ} bị đảo thành $\sim$\texttt{zero}, nên \texttt{BEQ} không nhảy khi $Z=1$.
 \begin{lstlisting}[style=simlog]
 [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=2 PC=00000004  NextPC : DUT=00000008  EXPECTED=0000000c
-[SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=3 PC=0000000c  PC : DUT=00000008  EXPECTED=0000000c
+...
 [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=3 PC=0000000c  INSTR : DUT=e28cc001  EXPECTED=e0815002
-[SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=3 PC=0000000c  RegWrite.addr : DUT=0000000c  EXPECTED=00000005
-[SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=3 PC=0000000c  RegWrite.data : DUT=00000001  EXPECTED=0000000a
 ...
 [SB ] TEST BRANCH_BEQ_TAKEN             : FAIL  (cycles=6 checks=603 errors=28)
 \end{lstlisting}
-
-\textbf{Waveform:} Trên Hình~\ref{fig:wf_BUG_BEQ_INVERT}, tại \texttt{cyc=2} (\texttt{PC=00000004}, \texttt{Instr=0a000000}), cờ \texttt{Flags} là \texttt{0110} nên bit \texttt{Z=1}, nhưng \texttt{PCSrc} trên DUT vẫn bằng \texttt{0}. Do đó sang \texttt{cyc=3}, \texttt{PC} đi tuần tự tới \texttt{00000008} trong khi \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc} nhảy tới \texttt{0000000c}, làm \texttt{Instr} nạp vào từ chu kỳ này lệch hoàn toàn.
+Trên Hình~\ref{fig:wf_BUG_BEQ_INVERT}, ở \texttt{cyc=2} cờ \texttt{Flags=0110} (có $Z=1$) nhưng \texttt{PCSrc} vẫn bằng \texttt{0}. \texttt{PC} đi tuần tự tới \texttt{00000008} trong khi \texttt{ref\_pc} nhảy tới \texttt{0000000c}, và lệnh nạp vào từ chu kỳ này lệch hoàn toàn.
 
 \wavefig{images/wf_FAIL_BUG_BEQ_INVERT.png}{Waveform khi bật \texttt{BUG\_BEQ\_INVERT} trên test \texttt{BRANCH\_BEQ\_TAKEN}}{fig:wf_BUG_BEQ_INVERT}
 
-\textbf{Giải thích:} \texttt{Reference Model} kiểm tra cờ \texttt{Z} trong \texttt{ref\_\allowbreak flags[2]} và đặt \texttt{exp\_\allowbreak txn.\allowbreak next\_\allowbreak pc = 0000000c}. Vì \texttt{PCSrc} của DUT bằng \texttt{0}, phép so sánh \texttt{NextPC} trong \texttt{Scoreboard} phát hiện sai lệch ngay tại \texttt{cyc=2}, rồi \texttt{PC} và \texttt{INSTR} đồng loạt báo lỗi ở \texttt{cyc=3}.
+\subsection{Năm mutant còn lại}
+Mỗi mutant đều bị Scoreboard báo FAIL. Waveform tương ứng nằm trong thư mục \texttt{waveforms\_\allowbreak modelsim} của \texttt{results}.
 
-\subsection{Mutant \texttt{BUG\_BRANCH\_NO\_SHIFT} (test \texttt{BRANCH\_BEQ\_TAKEN})}
-\textbf{Lỗi được chèn:} Trong module \texttt{extend} thuộc \texttt{rtl/datapath.sv}, nhánh \texttt{ImmSrc = 2'b10} mở rộng dấu 24 bit offset nhưng bỏ qua 2 bit \texttt{0} dịch trái, làm sai địa chỉ đích theo byte.
-
-\textbf{Hiện tượng (log FAIL):}
-\begin{lstlisting}[style=simlog]
-[SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=4 PC=00000010  NextPC : DUT=0000001b  EXPECTED=00000024
-[SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  PC : DUT=0000001b  EXPECTED=00000024
-[SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  INSTR : DUT=e28cc001  EXPECTED=e0836001
-[SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  RegWrite.addr : DUT=0000000c  EXPECTED=00000006
-[SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=5 PC=00000024  RegWrite.data : DUT=00000001  EXPECTED=0000000c
-...
-[SB ] TEST BRANCH_BEQ_TAKEN             : FAIL  (cycles=6 checks=603 errors=15)
-\end{lstlisting}
-
-\textbf{Waveform:} Trên Hình~\ref{fig:wf_BUG_BRANCH_NO_SHIFT}, \texttt{PC} và \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc} trùng khớp qua lệnh \texttt{BEQ} có offset bằng 0 ở \texttt{cyc=2}. Đến \texttt{cyc=4} (\texttt{PC=00000010}, \texttt{Instr=0a000003}), \texttt{PCSrc} lên \texttt{1} nhưng \texttt{Result} chỉ đạt \texttt{0000001b} (\texttt{PC+8+3}) thay vì \texttt{00000024} (\texttt{PC+8+12}). Tại \texttt{cyc=5}, \texttt{PC} nhảy tới \texttt{0000001b} trong khi \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc} ở \texttt{00000024}.
-
-\wavefig{images/wf_FAIL_BUG_BRANCH_NO_SHIFT.png}{Waveform khi bật \texttt{BUG\_BRANCH\_NO\_SHIFT} trên test \texttt{BRANCH\_BEQ\_TAKEN}}{fig:wf_BUG_BRANCH_NO_SHIFT}
-
-\textbf{Giải thích:} Ở \texttt{cyc=2} offset bằng \texttt{0} nên lỗi chưa lộ ra. Đến \texttt{cyc=4} khi offset bằng \texttt{3}, \texttt{Reference Model} tính đích nhảy \texttt{00000024} nên \texttt{Scoreboard} bắt ngay giá trị sai \texttt{0000001b} qua trường \texttt{NextPC}.
-
-\subsection{Mutant \texttt{BUG\_FLAGS\_IGNORE\_S} (test \texttt{ADD\_SUB\_ZERO})}
-\textbf{Lỗi được chèn:} Trong module \texttt{decoder} thuộc \texttt{rtl/arm.sv}, \texttt{FlagW[1]} bị ép bằng \texttt{1'b1} và \texttt{FlagW[0]} bỏ qua bit \texttt{S} (\texttt{Funct[0]}), khiến mọi lệnh xử lý dữ liệu đều ghi đè cờ dù \texttt{S=0}.
-
-\textbf{Hiện tượng (log FAIL):}
-\begin{lstlisting}[style=simlog]
-[SB ] **FAIL** ADD_SUB_ZERO cyc=2 PC=00000004  FLAGS(NZCV) : DUT=00000004  EXPECTED=00000000
-[SB ] **FAIL** ADD_SUB_ZERO cyc=5 PC=00000010  FLAGS(NZCV) : DUT=00000002  EXPECTED=00000000
-[SB ] **FAIL** ADD_SUB_ZERO cyc=6 PC=00000014  FLAGS(NZCV) : DUT=00000006  EXPECTED=00000000
-[SB ] **FAIL** ADD_SUB_ZERO cyc=8 PC=0000001c  FLAGS(NZCV) : DUT=00000002  EXPECTED=00000004
-...
-[SB ] TEST ADD_SUB_ZERO                 : FAIL  (cycles=9 checks=871 errors=4)
-\end{lstlisting}
-
-\textbf{Waveform:} Trên Hình~\ref{fig:wf_BUG_FLAGS_IGNORE_S}, \texttt{PC} và \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc} giữ nguyên đồng bộ từ \texttt{00000000} đến \texttt{00000020}. Sau lệnh \texttt{ADD} có \texttt{S=0} ở \texttt{cyc=1} (\texttt{Instr=e0815002}), tín hiệu \texttt{Flags} đổi từ \texttt{0000} sang \texttt{0100} (\texttt{Z=1}) tại đầu \texttt{cyc=2}, và tiếp tục đổi qua các giá trị \texttt{0010}, \texttt{0110}, \texttt{0100} ở các chu kỳ sau.
-
-\wavefig{images/wf_FAIL_BUG_FLAGS_IGNORE_S.png}{Waveform khi bật \texttt{BUG\_FLAGS\_IGNORE\_S} trên test \texttt{ADD\_SUB\_ZERO}}{fig:wf_BUG_FLAGS_IGNORE_S}
-
-\textbf{Giải thích:} \texttt{Reference Model} chỉ cho phép ghi cờ khi bit \texttt{S} bằng \texttt{1}, nên \texttt{ref\_\allowbreak flags} giữ nguyên \texttt{0000} sau \texttt{cyc=1}. Tại đầu \texttt{cyc=2}, kiểm tra \texttt{FLAGS(NZCV)} của \texttt{Scoreboard} phát hiện DUT đang giữ \texttt{0100} thay vì \texttt{0000}.
-
-\subsection{Mutant \texttt{BUG\_LDR\_NO\_MEMTOREG} (test \texttt{MEM\_LD\_BASIC})}
-\textbf{Lỗi được chèn:} Trong module \texttt{datapath} thuộc \texttt{rtl/datapath.sv}, bộ dồn kênh \texttt{resmux} bị nối cứng chân chọn bằng \texttt{1'b0} thay vì \texttt{MemtoReg}, làm lệnh \texttt{LDR} ghi địa chỉ \texttt{ALUResult} thay vì \texttt{ReadData}.
-
-\textbf{Hiện tượng (log FAIL):}
-\begin{lstlisting}[style=simlog]
-[SB ] **FAIL** MEM_LD_BASIC cyc=2 PC=00000004  RegWrite.data : DUT=00000004  EXPECTED=deadbeef
-[SB ] **FAIL** MEM_LD_BASIC cyc=3 PC=00000008  R2(state) : DUT=00000004  EXPECTED=deadbeef
-[SB ] **FAIL** MEM_LD_BASIC cyc=3 PC=00000008  RegWrite.data : DUT=00000008  EXPECTED=aaaaaaaa
-[SB ] **FAIL** MEM_LD_BASIC cyc=4 PC=0000000c  R2(state) : DUT=00000004  EXPECTED=deadbeef
-[SB ] **FAIL** MEM_LD_BASIC cyc=4 PC=0000000c  R3(state) : DUT=00000008  EXPECTED=aaaaaaaa
-...
-[SB ] TEST MEM_LD_BASIC                 : FAIL  (cycles=14 checks=1337 errors=102)
-\end{lstlisting}
-
-\textbf{Waveform:} Trên Hình~\ref{fig:wf_BUG_LDR_NO_MEMTOREG}, \texttt{PC} và \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc} trùng nhau từ \texttt{00000000} đến \texttt{00000034}. Tại \texttt{cyc=2} (\texttt{PC=00000004}), \texttt{MemtoReg} bằng \texttt{1} và \texttt{ReadData} đã đọc đúng \texttt{deadbeef}, nhưng \texttt{Result} lại mang giá trị \texttt{00000004} giống hệt \texttt{DataAdr}. Tình trạng tương tự lặp lại ở các chu kỳ \texttt{LDR} tiếp theo.
-
-\wavefig{images/wf_FAIL_BUG_LDR_NO_MEMTOREG.png}{Waveform khi bật \texttt{BUG\_LDR\_NO\_MEMTOREG} trên test \texttt{MEM\_LD\_BASIC}}{fig:wf_BUG_LDR_NO_MEMTOREG}
-
-\textbf{Giải thích:} Ở \texttt{cyc=1} địa chỉ \texttt{0} trùng với dữ liệu \texttt{0} nên lỗi chưa lộ ra. Đến \texttt{cyc=2}, \texttt{Reference Model} kỳ vọng \texttt{deadbeef} nên \texttt{Scoreboard} phát hiện DUT ghi \texttt{00000004} qua trường \texttt{RegWrite.\allowbreak data}, rồi \texttt{R2(state)} tiếp tục lệch ở \texttt{cyc=3}.
-
-\subsection{Mutant \texttt{BUG\_DMEM\_ALIAS} (test \texttt{MEM\_ADDR\_SWEEP})}
-\textbf{Lỗi được chèn:} Trong module \texttt{dmem} thuộc \texttt{rtl/top.sv}, chỉ số từ nhớ \texttt{widx} chỉ lấy 5 bit \texttt{a[6:2]} thay vì \texttt{a[31:2]}, khiến các từ nhớ 32 đến 63 ghi đè lên các từ nhớ 0 đến 31.
-
-\textbf{Hiện tượng (log FAIL):}
-\begin{lstlisting}[style=simlog]
-[SB ] **FAIL** MEM_ADDR_SWEEP cyc=9 PC=00000020  MEM[0](state) : DUT=080808ad  EXPECTED=010101a6
-[SB ] **FAIL** MEM_ADDR_SWEEP cyc=9 PC=00000020  MEM[32](state) : DUT=00000000  EXPECTED=080808ad
-[SB ] **FAIL** MEM_ADDR_SWEEP cyc=10 PC=00000024  MEM[0](state) : DUT=080808ad  EXPECTED=010101a6
-[SB ] **FAIL** MEM_ADDR_SWEEP cyc=10 PC=00000024  MEM[1](state) : DUT=090909ae  EXPECTED=020202a7
-[SB ] **FAIL** MEM_ADDR_SWEEP cyc=10 PC=00000024  MEM[32](state) : DUT=00000000  EXPECTED=080808ad
-...
-[SB ] TEST MEM_ADDR_SWEEP               : FAIL  (cycles=27 checks=2481 errors=225)
-\end{lstlisting}
-
-\textbf{Waveform:} Trên Hình~\ref{fig:wf_BUG_DMEM_ALIAS}, \texttt{PC} và \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc} khớp nhau trong suốt 27 chu kỳ từ \texttt{00000000} đến \texttt{00000068}. Tại \texttt{cyc=8}, DUT thực hiện lệnh \texttt{STR} với \texttt{MemWrite=1}, \texttt{DataAdr=00000080} (từ nhớ 32) và \texttt{WriteData=080808ad}. Do giải mã thiếu bit địa chỉ, dữ liệu bị ghi nhầm vào ô nhớ 0, dẫn đến sai lệch trạng thái bộ nhớ ở \texttt{cyc=9} (\texttt{PC=00000020}).
-
-\wavefig{images/wf_FAIL_BUG_DMEM_ALIAS.png}{Waveform khi bật \texttt{BUG\_DMEM\_ALIAS} trên test \texttt{MEM\_ADDR\_SWEEP}}{fig:wf_BUG_DMEM_ALIAS}
-
-\textbf{Giải thích:} Tại \texttt{cyc=8}, \texttt{MemWrite.\allowbreak addr} vẫn khớp \texttt{00000080} vì bus địa chỉ chưa sai. Chỉ đến đầu \texttt{cyc=9}, vòng lặp so sánh toàn bộ 64 từ \texttt{MEM[i](state)} của \texttt{Scoreboard} mới phát hiện \texttt{MEM[0]} bị ghi đè thành \texttt{080808ad} trong khi \texttt{MEM[32]} vẫn bằng \texttt{00000000}.
-
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}p{6.6cm}|}
+\caption{Năm mutant còn lại và dòng FAIL đầu tiên trong log}
+\label{tab:mutants_rest} \\
+\hline
+\textbf{Mutant (test)} & \textbf{Lỗi chèn và vị trí} & \textbf{Dòng FAIL đầu tiên và cách phát hiện} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mutant (test)} & \textbf{Lỗi chèn và vị trí} & \textbf{Dòng FAIL đầu tiên và cách phát hiện} \\
+\hline
+\endhead
+{\scriptsize\texttt{BUG\_\allowbreak AND\_\allowbreak AS\_\allowbreak OR}}\newline{\scriptsize(\texttt{LOGIC\_\allowbreak PATTERNS})} & \texttt{alu} (\texttt{datapath.sv}): \texttt{a \& b} bị thay bằng \texttt{a | b}. & \texttt{cyc=1 RegWrite.data: DUT=ffffffff EXPECTED=aaaaaaaa}. Reference Model tính AND đúng nên lệch ngay lệnh đầu. 43 lỗi. \\ \hline
+{\scriptsize\texttt{BUG\_\allowbreak BRANCH\_\allowbreak NO\_\allowbreak SHIFT}}\newline{\scriptsize(\texttt{BRANCH\_\allowbreak BEQ\_\allowbreak TAKEN})} & \texttt{extend} (\texttt{datapath.sv}): offset nhánh không dịch trái 2 bit. & \texttt{cyc=4 NextPC: DUT=0000001b EXPECTED=00000024}. Lệnh \texttt{BEQ} đầu có offset 0 nên lỗi chỉ lộ ở \texttt{BEQ 3}. 15 lỗi. \\ \hline
+{\scriptsize\texttt{BUG\_\allowbreak FLAGS\_\allowbreak IGNORE\_\allowbreak S}}\newline{\scriptsize(\texttt{ADD\_\allowbreak SUB\_\allowbreak ZERO})} & \texttt{decoder} (\texttt{arm.sv}): ghi cờ cả khi \texttt{S=0}. & \texttt{cyc=2 FLAGS(NZCV): DUT=00000004 EXPECTED=00000000}. Lệnh \texttt{ADD} không có \texttt{S} lại làm đổi cờ. 4 lỗi. \\ \hline
+{\scriptsize\texttt{BUG\_\allowbreak LDR\_\allowbreak NO\_\allowbreak MEMTOREG}}\newline{\scriptsize(\texttt{MEM\_\allowbreak LD\_\allowbreak BASIC})} & \texttt{datapath} (\texttt{datapath.sv}): chân chọn \texttt{resmux} nối cứng \texttt{0}, \texttt{LDR} ghi địa chỉ thay vì dữ liệu. & \texttt{cyc=2 RegWrite.data: DUT=00000004 EXPECTED=deadbeef}. Ở \texttt{cyc=1} địa chỉ và dữ liệu cùng bằng 0 nên chưa lộ lỗi. 102 lỗi. \\ \hline
+{\scriptsize\texttt{BUG\_\allowbreak DMEM\_\allowbreak ALIAS}}\newline{\scriptsize(\texttt{MEM\_\allowbreak ADDR\_\allowbreak SWEEP})} & \texttt{dmem} (\texttt{top.sv}): chỉ số từ nhớ lấy 5 bit \texttt{a[6:2]}, từ nhớ 32 ghi đè từ nhớ 0. & \texttt{cyc=9 MEM[0](state): DUT=080808ad EXPECTED=010101a6}. Bus địa chỉ vẫn đúng nên lỗi chỉ lộ ở trạng thái bộ nhớ. Phép so sánh 64 từ nhớ bắt lỗi ngay ở \texttt{cyc=9}, sớm hơn lần đọc lại bằng \texttt{LDR}. 225 lỗi. \\ \hline
+\end{longtable}
+\endgroup
 \section{Lỗi phát hiện và cách debug}
-Các ca lỗi trình bày ở mục trước đều là lỗi được chèn có chủ đích bằng macro \texttt{BUG\_*} nhằm chứng minh năng lực phát hiện lỗi của testbench. Khi gặp một ca FAIL trong log, nhóm áp dụng quy trình debug 4 bước:
+Các ca lỗi trình bày ở mục trước đều là mutant được bật bằng macro \texttt{BUG\_*} nhằm chứng minh năng lực phát hiện lỗi của testbench. Khi gặp một ca FAIL trong log, nhóm áp dụng quy trình debug 4 bước:
 \begin{enumerate}
   \item \textbf{Đọc dòng FAIL đầu tiên trong log:} Ghi nhận tên test, số chu kỳ \texttt{cyc}, giá trị \texttt{PC}, tên trường lệch cùng hai giá trị \texttt{DUT} và \texttt{EXPECTED}.
   \item \textbf{Xác định chu kỳ và trường lệch:} Đối chiếu tên trường với \texttt{tb/\allowbreak scoreboard.sv} và \texttt{tb/\allowbreak reference\_\allowbreak model.sv} để biết lỗi phát sinh ở mạch tổ hợp ngay chu kỳ hiện tại hay ở trạng thái lưu từ chu kỳ trước.
@@ -203,15 +116,15 @@ Các ca lỗi trình bày ở mục trước đều là lỗi được chèn có
   \item \textbf{Đối chiếu với RTL và sửa:} Truy ngược tín hiệu sai về khối RTL tạo ra nó, sửa logic sai rồi chạy lại bộ test để xác nhận PASS.
 \end{enumerate}
 
-\textbf{Ví dụ minh họa với \texttt{BUG\_BEQ\_INVERT}:} Dòng đầu tiên trong log báo \texttt{cyc=2 PC=00000004 NextPC : DUT=00000008 EXPECTED=0000000c}. Theo \texttt{scoreboard.sv}, \texttt{NextPC} được kiểm tra ở cuối chu kỳ thực thi lệnh tại \texttt{PC=00000004}. Mở waveform Hình~\ref{fig:wf_BUG_BEQ_INVERT} tại \texttt{cyc=2}, ta thấy \texttt{Instr=0a000000} (\texttt{BEQ}) và \texttt{Flags=0110} (bit \texttt{Z=1}), nhưng \texttt{PCSrc} lại giữ mức \texttt{0}. Truy ngược chuỗi điều khiển \texttt{PCSrc = PCS \& CondEx} trong \texttt{rtl/arm.sv}, ta phát hiện nhánh \texttt{4'b0000} trong module \texttt{condcheck} viết nhầm \texttt{CondEx = }$\sim$\texttt{zero} và sửa lại thành \texttt{CondEx = zero}.
+\textbf{Ví dụ minh họa với \texttt{BUG\_BEQ\_INVERT}:} Dòng đầu tiên trong log báo \texttt{cyc=2 PC=00000004 NextPC : DUT=00000008 EXPECTED=0000000c}. Theo \texttt{scoreboard.sv}, \texttt{NextPC} được kiểm tra ở cuối chu kỳ thực thi lệnh tại \texttt{PC=00000004}. Mở waveform Hình~\ref{fig:wf_BUG_BEQ_INVERT} tại \texttt{cyc=2}, ta thấy \texttt{Instr=0a000000} (\texttt{BEQ}) và \texttt{Flags=0110} (bit $Z=1$), nhưng \texttt{PCSrc} lại giữ mức \texttt{0}. Truy ngược chuỗi điều khiển \texttt{PCSrc = PCS \& CondEx} trong \texttt{rtl/arm.sv}, ta phát hiện nhánh \texttt{4'b0000} trong module \texttt{condcheck} viết nhầm \texttt{CondEx = }$\sim$\texttt{zero} và sửa lại thành \texttt{CondEx = zero}.
 
 % TODO: sinh vien them cac loi thuc te gap khi viet RTL/testbench neu co.
 
 \section{Giới hạn và hướng cải tiến}
 \begin{itemize}
-  \item \textbf{Tập lệnh còn hẹp:} Testbench và DUT mới hỗ trợ 7 lệnh cơ bản (\texttt{ADD}, \texttt{SUB}, \texttt{AND}, \texttt{ORR}, \texttt{LDR}, \texttt{STR}, \texttt{B/BEQ}) với hai điều kiện \texttt{AL} và \texttt{EQ}, chưa hỗ trợ dịch thanh ghi hay truy cập byte. Hướng cải tiến là mở rộng \texttt{Reference Model} và \texttt{decoder} cho các lệnh so sánh (\texttt{CMP}), điều kiện khác và các chế độ địa chỉ đầy đủ hơn.
-  \item \textbf{Phụ thuộc chéo khi tự viết Reference Model:} \texttt{Reference Model} do chính nhóm xây dựng từ cùng tài liệu đặc tả với DUT nên nếu hiểu sai đặc tả thì cả hai cùng sai. Hướng cải tiến là đối chiếu kết quả thực thi với trình giả lập chuẩn như QEMU hoặc công cụ biên dịch ARM độc lập.
-  \item \textbf{Chưa dùng SVA và UVM:} Môi trường kiểm chứng hiện viết bằng SystemVerilog hướng thủ tục, chưa dùng assertion (\texttt{SVA}) hay kiến trúc chuẩn \texttt{UVM}. Hướng cải tiến là bổ sung SVA kiểm tra giao thức bộ nhớ và chuyển \texttt{Driver}, \texttt{Monitor}, \texttt{Scoreboard} sang UVM để dễ tái sử dụng.
+  \item \textbf{Tập lệnh còn hẹp:} Testbench và DUT mới hỗ trợ 7 lệnh cơ bản (\texttt{ADD}, \texttt{SUB}, \texttt{AND}, \texttt{ORR}, \texttt{LDR}, \texttt{STR}, \texttt{B/BEQ}), chưa hỗ trợ dịch thanh ghi hay truy cập byte. Module \texttt{condcheck} của DUT đã cài đủ 15 mã điều kiện, chỉ Reference Model và bộ test giới hạn ở \texttt{AL} và \texttt{EQ}. Hướng cải tiến là mở rộng Reference Model và bộ test cho các điều kiện khác, đồng thời mở rộng \texttt{decoder} cho các lệnh như \texttt{CMP} và các chế độ địa chỉ đầy đủ hơn.
+  \item \textbf{Phụ thuộc chéo khi tự viết Reference Model:} Reference Model do chính nhóm xây dựng từ cùng tài liệu đặc tả với DUT nên nếu hiểu sai đặc tả thì cả hai cùng sai. Hướng cải tiến là đối chiếu kết quả thực thi với trình giả lập chuẩn như QEMU hoặc công cụ biên dịch ARM độc lập.
+  \item \textbf{Chưa dùng SystemVerilog Assertions (SVA) và UVM:} Môi trường kiểm chứng hiện viết bằng SystemVerilog hướng thủ tục, chưa dùng SVA hay kiến trúc chuẩn UVM. Hướng cải tiến là bổ sung SVA kiểm tra giao thức bộ nhớ và chuyển Driver, Monitor, Scoreboard sang UVM để dễ tái sử dụng.
   \item \textbf{Đo coverage thủ công:} Coverage hiện được đếm bằng các bộ đếm trong testbench thay vì dùng \texttt{covergroup} và \texttt{coverpoint} của SystemVerilog. Hướng cải tiến là dùng \texttt{covergroup} có \texttt{cross coverage} để tự động theo dõi tổ hợp lệnh, thanh ghi và cờ.
-  \item \textbf{Số lượng seed ngẫu nhiên còn ít:} Các test ngẫu nhiên hiện chỉ chạy với 3 seed cố định nên chưa quét hết các kịch bản hiếm gặp. Hướng cải tiến là chạy hồi quy với nhiều seed tự động và áp dụng kiểm thử ngẫu nhiên có ràng buộc (\texttt{constrained random}).
+  \item \textbf{Số lượng seed ngẫu nhiên còn ít:} Các test ngẫu nhiên hiện đã có ràng buộc nhưng mới chạy với 3 seed cố định nên chưa quét hết các kịch bản hiếm gặp. Hướng cải tiến là chạy hồi quy nhiều seed tự động và dùng \texttt{randomize()}/\texttt{constraint} của SystemVerilog thay cho bộ sinh LCG viết tay khi bản mô phỏng hỗ trợ.
 \end{itemize}

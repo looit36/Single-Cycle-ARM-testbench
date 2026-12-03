@@ -1,4 +1,4 @@
-\chapter{Test plan và test case}
+\chapter{Test plan và danh sách test}
 
 \section{Quy ước chung}
 \begin{itemize}
@@ -8,7 +8,7 @@
 \end{itemize}
 
 \section{Yêu cầu kiểm chứng và truy vết}
-Bảng~\ref{tab:req_trace} tổng hợp toàn bộ 25 mã yêu cầu kiểm chứng cùng các bài test trực tiếp kiểm tra từng yêu cầu theo cột yêu cầu trong \texttt{results/test\_summary.txt}.
+Bảng~\ref{tab:req_trace} tổng hợp toàn bộ 25 mã yêu cầu kiểm chứng cùng các test trực tiếp kiểm thử từng yêu cầu theo cột yêu cầu trong \texttt{results/test\_summary.txt}.
 
 \begingroup
 \small
@@ -26,8 +26,8 @@ Bảng~\ref{tab:req_trace} tổng hợp toàn bộ 25 mã yêu cầu kiểm ch�
 \textbf{Mã yêu cầu} & \textbf{Nội dung yêu cầu} & \textbf{Test kiểm tra} \\
 \hline
 \endhead
-\texttt{REQ-ADD} & Lệnh \texttt{ADD} ghi đúng \texttt{Rn + Op2} vào \texttt{Rd}, cập nhật \texttt{NZCV} khi \texttt{S=1}. & {\scriptsize \texttt{ADD\_\allowbreak SUB\_\allowbreak ZERO}, \texttt{ADD\_\allowbreak SUB\_\allowbreak EQUAL}, \texttt{ADD\_\allowbreak SUB\_\allowbreak SIGNED\_\allowbreak BOUNDARY}, \texttt{ADD\_\allowbreak SUB\_\allowbreak ALL\_\allowbreak DEST}, \texttt{ADD\_\allowbreak SUB\_\allowbreak RAW\_\allowbreak CHAIN}} \\ \hline
-\texttt{REQ-SUB} & Lệnh \texttt{SUB} ghi đúng \texttt{Rn - Op2} vào \texttt{Rd}, cập nhật \texttt{C} (not-borrow) và \texttt{V} (tràn có dấu). & {\scriptsize \texttt{ADD\_\allowbreak SUB\_\allowbreak ZERO}, \texttt{ADD\_\allowbreak SUB\_\allowbreak EQUAL}, \texttt{ADD\_\allowbreak SUB\_\allowbreak SIGNED\_\allowbreak BOUNDARY}, \texttt{ADD\_\allowbreak SUB\_\allowbreak ALL\_\allowbreak DEST}, \texttt{ADD\_\allowbreak SUB\_\allowbreak RAW\_\allowbreak CHAIN}} \\ \hline
+\texttt{REQ-ADD} & Lệnh \texttt{ADD} ghi đúng \texttt{Rn + Src2} vào \texttt{Rd}, cập nhật \texttt{NZCV} khi \texttt{S=1}. & {\scriptsize \texttt{ADD\_\allowbreak SUB\_\allowbreak ZERO}, \texttt{ADD\_\allowbreak SUB\_\allowbreak EQUAL}, \texttt{ADD\_\allowbreak SUB\_\allowbreak SIGNED\_\allowbreak BOUNDARY}, \texttt{ADD\_\allowbreak SUB\_\allowbreak ALL\_\allowbreak DEST}, \texttt{ADD\_\allowbreak SUB\_\allowbreak RAW\_\allowbreak CHAIN}} \\ \hline
+\texttt{REQ-SUB} & Lệnh \texttt{SUB} ghi đúng \texttt{Rn - Src2} vào \texttt{Rd}, cập nhật \texttt{C} (not-borrow) và \texttt{V} (tràn có dấu). & {\scriptsize \texttt{ADD\_\allowbreak SUB\_\allowbreak ZERO}, \texttt{ADD\_\allowbreak SUB\_\allowbreak EQUAL}, \texttt{ADD\_\allowbreak SUB\_\allowbreak SIGNED\_\allowbreak BOUNDARY}, \texttt{ADD\_\allowbreak SUB\_\allowbreak ALL\_\allowbreak DEST}, \texttt{ADD\_\allowbreak SUB\_\allowbreak RAW\_\allowbreak CHAIN}} \\ \hline
 \texttt{REQ-AND} & Phép \texttt{AND} từng bit, khi \texttt{S=1} chỉ cập nhật \texttt{N, Z} và giữ nguyên \texttt{C, V}. & {\scriptsize \texttt{LOGIC\_\allowbreak PATTERNS}, \texttt{LOGIC\_\allowbreak IMM\_\allowbreak ONE\_\allowbreak OPERAND}} \\ \hline
 \texttt{REQ-ORR} & Phép \texttt{ORR} từng bit, khi \texttt{S=1} chỉ cập nhật \texttt{N, Z} và giữ nguyên \texttt{C, V}. & {\scriptsize \texttt{LOGIC\_\allowbreak PATTERNS}, \texttt{LOGIC\_\allowbreak IMM\_\allowbreak ONE\_\allowbreak OPERAND}} \\ \hline
 \texttt{REQ-LDR} & Đọc đúng địa chỉ \texttt{Rn + imm12} từ Data Memory và ghi vào \texttt{Rd}. & {\scriptsize \texttt{MEM\_\allowbreak LD\_\allowbreak BASIC}, \texttt{MEM\_\allowbreak ST\_\allowbreak OVERWRITE\_\allowbreak READBACK}, \texttt{MEM\_\allowbreak ADDR\_\allowbreak SWEEP}} \\ \hline
@@ -55,7 +55,7 @@ Bảng~\ref{tab:req_trace} tổng hợp toàn bộ 25 mã yêu cầu kiểm ch�
 \endgroup
 
 \section{Test plan}
-Bộ kiểm chứng gồm 24 test case, chia làm hai nhóm. Nhóm 12 test bắt buộc trong Bảng~\ref{tab:test_plan} phủ các trường hợp tối thiểu đề yêu cầu cho từng nhóm \texttt{ADD/SUB}, \texttt{AND/OR}, \texttt{LD}, \texttt{ST}, \texttt{BEQ}, Integration và Reset. Nhóm 12 test bổ sung trong Bảng~\ref{tab:test_extra} tăng độ tin cậy với chuỗi phụ thuộc RAW, quét địa chỉ, nhánh lùi, giữ cờ và kiểm thử ngẫu nhiên. Riêng 12 test bắt buộc đã đủ phát hiện cả 7 lỗi chèn ở Chương~4. Tín hiệu quan sát và tiêu chí PASS/FAIL giống nhau cho mọi test, xem mục~3.1 và Bảng~\ref{tab:sb_fields}. Mỗi test đạt PASS khi \texttt{errors=0}.
+Bộ kiểm chứng gồm 24 test, chia làm hai nhóm. Nhóm 12 test bắt buộc trong Bảng~\ref{tab:test_plan} phủ các trường hợp tối thiểu đề yêu cầu cho từng nhóm \texttt{ADD/SUB}, \texttt{AND/OR}, \texttt{LD}, \texttt{ST}, \texttt{BEQ}, Integration và Reset. Nhóm 12 test bổ sung trong Bảng~\ref{tab:test_extra} tăng độ tin cậy với chuỗi phụ thuộc RAW, quét địa chỉ, nhánh lùi, giữ cờ và kiểm thử ngẫu nhiên. Riêng 12 test bắt buộc đã đủ phát hiện cả 7 mutant ở Chương~4. Tín hiệu quan sát và tiêu chí PASS/FAIL giống nhau cho mọi test, xem mục~3.1 và Bảng~\ref{tab:sb_fields}. Mỗi test đạt PASS khi \texttt{errors=0}.
 
 \subsection{Test bắt buộc theo yêu cầu tối thiểu}
 \begingroup
@@ -82,9 +82,9 @@ Bộ kiểm chứng gồm 24 test case, chia làm hai nhóm. Nhóm 12 test bắt
 {\scriptsize\texttt{LOGIC\_\allowbreak IMM\_\allowbreak ONE\_\allowbreak OPERAND}}\newline{\scriptsize\textit{AND/OR: chỉ một toán hạng có bit 1}} & \texttt{AND/ORR} với hằng 8-bit và một toán hạng bằng 0. & \texttt{R1=0xDEADBEEF}, \texttt{R2=0}. 8 lệnh: \texttt{AND/ORR/ANDS/ORRS} kết hợp hằng \texttt{\#255}, \texttt{\#165}, \texttt{\#0} và \texttt{R2=0}. & \texttt{R3=0xEF}, \texttt{R4=0xA5}, \texttt{R5=R7=R9=0}, \texttt{R6=0xDEADBEFF}, \texttt{R8=R10=0xDEADBEEF}, \texttt{NZCV=1000}. & PASS, 9 chu kỳ, 871 checks \\ \hline
 {\scriptsize\texttt{MEM\_\allowbreak LD\_\allowbreak BASIC}}\newline{\scriptsize\textit{LD: nhiều địa chỉ, dữ liệu 0 và nhiều mẫu bit}} & \texttt{LDR} đọc các mẫu dữ liệu DMEM với nền \texttt{R0}, \texttt{R10} và offset \texttt{0..252}. & \texttt{R0=0}, \texttt{R10=0x40}, khởi tạo 11 ô DMEM (\texttt{mem[0..7]}, \texttt{mem[16]}, \texttt{mem[32]}, \texttt{mem[63]}). 13 lệnh \texttt{LDR} quét từ \texttt{0x00} đến \texttt{0xFC}. & \texttt{R1=0}, \texttt{R2=R13=0xDEADBEEF}, \texttt{R3=0xAAAAAAAA}, \texttt{R4=0x55555555}, \texttt{R5=0xFFFFFFFF}, \texttt{R9=R14=0xCAFEF00D}, \texttt{R11=0xFF}, \texttt{R12=0x0BADF00D}, \texttt{PC=0x34}. & PASS, 14 chu kỳ, 1337 checks \\ \hline
 {\scriptsize\texttt{MEM\_\allowbreak ST\_\allowbreak OVERWRITE\_\allowbreak READBACK}}\newline{\scriptsize\textit{ST: ghi nhiều giá trị, ghi đè, đọc lại}} & \texttt{STR} ghi DMEM, ghi đè ô nhớ có sẵn và đọc lại bằng \texttt{LDR}. & Nền \texttt{mem[i]=0xA5A50000+i}, \texttt{R0=0}, \texttt{R10=0x20}, \texttt{R1..R6} chứa mẫu dữ liệu. 5 \texttt{STR}, 2 \texttt{LDR}, 2 \texttt{STR} ghi đè \texttt{mem[0..1]}, 5 \texttt{LDR} đọc lại. & Lần 1: \texttt{R7=0x11111111}, \texttt{R8=0x22222222}. Sau ghi đè: \texttt{R9=0x55555555}, \texttt{R11=R13=0xAAAAAAAA}, \texttt{R12=0}, \texttt{R14=0xFFFFFFFF}, \texttt{PC=0x38}. & PASS, 15 chu kỳ, 1413 checks \\ \hline
-{\scriptsize\texttt{BRANCH\_\allowbreak BEQ\_\allowbreak TAKEN}}\newline{\scriptsize\textit{BEQ: bằng nhau, taken}} & \texttt{BEQ} nhảy đúng khi $Z=1$, lệnh bị bỏ qua không chạy. & \texttt{R1=R2=5}, \texttt{R3=7}. \texttt{SUBS R4,R1,R2}, \texttt{BEQ 0} (bỏ 1 lệnh poison \texttt{R12}), \texttt{ADD R5,R1,R2}, \texttt{BEQ 3} (bỏ 4 lệnh poison), \texttt{ADD R6,R3,R1}. & \texttt{R4=0} ($Z=1$), nhảy \texttt{0x04}$\to$\texttt{0x0C} và \texttt{0x10}$\to$\texttt{0x24}, \texttt{R5=10}, \texttt{R6=12}, \texttt{R12=0}, \texttt{PC=0x28}. & PASS, 6 chu kỳ, 603 checks \\ \hline
+{\scriptsize\texttt{BRANCH\_\allowbreak BEQ\_\allowbreak TAKEN}}\newline{\scriptsize\textit{BEQ: bằng nhau, taken}} & \texttt{BEQ} nhảy đúng khi $Z=1$, lệnh bị bỏ qua không chạy. & \texttt{R1=R2=5}, \texttt{R3=7}. \texttt{SUBS R4,R1,R2}, \texttt{BEQ 0} (bỏ 1 lệnh bẫy \texttt{R12}), \texttt{ADD R5,R1,R2}, \texttt{BEQ 3} (bỏ 4 lệnh bẫy), \texttt{ADD R6,R3,R1}. & \texttt{R4=0} ($Z=1$), nhảy \texttt{0x04}$\to$\texttt{0x0C} và \texttt{0x10}$\to$\texttt{0x24}, \texttt{R5=10}, \texttt{R6=12}, \texttt{R12=0}, \texttt{PC=0x28}. & PASS, 6 chu kỳ, 603 checks \\ \hline
 {\scriptsize\texttt{BRANCH\_\allowbreak BEQ\_\allowbreak NOT\_\allowbreak TAKEN}}\newline{\scriptsize\textit{BEQ: khác nhau, not-taken}} & \texttt{BEQ} không nhảy khi $Z=0$ sau \texttt{SUBS}/\texttt{ANDS}, chạy tuần tự. & \texttt{R1=5}, \texttt{R2=6}. 3 cặp \texttt{SUBS}/\texttt{ANDS} (tạo $Z=0$) + \texttt{BEQ 0} xen kẽ các lệnh tăng \texttt{R12}, \texttt{R11}, \texttt{R10}, \texttt{R9} và \texttt{ADD R5,R1,R2}. & Cả 3 \texttt{BEQ} not-taken, \texttt{R4=0xFFFFFFFF}, \texttt{R5=11}, \texttt{R6=1}, \texttt{R7=4}, \texttt{R9=R10=R11=R12=1}, \texttt{PC=0x2C}. & PASS, 12 chu kỳ, 1129 checks \\ \hline
-{\scriptsize\texttt{INTEG\_\allowbreak BOOK\_\allowbreak TAKEN}}\newline{\scriptsize\textit{Integration: đủ 7 lệnh, LD/ST và BEQ cùng chương trình}} & Tích hợp đủ 7 lệnh theo chương trình giáo trình với \texttt{BEQ} taken. & \texttt{R0=0}, \texttt{R2=0x0F0F0F0F}, \texttt{R3=0x00FF00FF}. \texttt{ADD}, \texttt{SUB}, \texttt{AND}, \texttt{ORR}, \texttt{STR/LDR [R0,\#32]}, \texttt{SUBS R8,R6,R7}, \texttt{BEQ 0} (bỏ poison), \texttt{ADD R9,R7,R6}. & \texttt{R1=0x100E100E}, \texttt{R4=R6=R7=0x0F0F0F0F}, \texttt{R8=0} ($Z=1$), \texttt{BEQ} taken (\texttt{R12=0}), \texttt{R9=0x1E1E1E1E}, \texttt{PC=0x28}. & PASS, 10 chu kỳ, 959 checks \\ \hline
+{\scriptsize\texttt{INTEG\_\allowbreak BOOK\_\allowbreak TAKEN}}\newline{\scriptsize\textit{Integration: đủ 7 lệnh, LD/ST và BEQ cùng chương trình}} & Tích hợp đủ 7 lệnh theo chương trình giáo trình với \texttt{BEQ} taken. & \texttt{R0=0}, \texttt{R2=0x0F0F0F0F}, \texttt{R3=0x00FF00FF}. \texttt{ADD}, \texttt{SUB}, \texttt{AND}, \texttt{ORR}, \texttt{STR/LDR [R0,\#32]}, \texttt{SUBS R8,R6,R7}, \texttt{BEQ 0} (bỏ lệnh bẫy), \texttt{ADD R9,R7,R6}. & \texttt{R1=0x100E100E}, \texttt{R4=R6=R7=0x0F0F0F0F}, \texttt{R8=0} ($Z=1$), \texttt{BEQ} taken (\texttt{R12=0}), \texttt{R9=0x1E1E1E1E}, \texttt{PC=0x28}. & PASS, 10 chu kỳ, 959 checks \\ \hline
 {\scriptsize\texttt{RESET\_\allowbreak MID\_\allowbreak REINIT}}\newline{\scriptsize\textit{Reset: khởi tạo lại và chạy lại}} & Reset giữa chừng đưa \texttt{PC=0}, chạy lại đúng sau khi nạp lại trạng thái. & \texttt{R0=0}, \texttt{R1=1}, \texttt{R2=2}. 7 lệnh \texttt{ADD}, \texttt{SUB}, \texttt{STR/LDR [R0,\#16]}, \texttt{ORR}. Xung \texttt{reset} sau chu kỳ 4 (\texttt{reinit=1}). & Sau reset chạy lại từ \texttt{PC=0} với \texttt{R1=1, R2=2}. Cuối test: \texttt{R1=R2=3}, \texttt{R3=R5=6}, \texttt{R4=9}, \texttt{R6=0x0F}, \texttt{PC=0x1C}. & PASS, 12 chu kỳ, 1137 checks \\ \hline
 \end{longtable}
 \endgroup
@@ -111,9 +111,9 @@ Bộ kiểm chứng gồm 24 test case, chia làm hai nhóm. Nhóm 12 test bắt
 {\scriptsize\texttt{BRANCH\_\allowbreak FLAG\_\allowbreak PERSIST}} & Xác nhận lệnh không có bit \texttt{S} giữ nguyên cờ \texttt{Z} cho lệnh \texttt{BEQ}. & PASS, 11 chu kỳ, 1043 checks \\ \hline
 {\scriptsize\texttt{BRANCH\_\allowbreak LOOP\_\allowbreak BACKWARD}} & Chạy vòng lặp đếm lùi dùng \texttt{B -5} nhảy ngược 2 lần và thoát bằng \texttt{BEQ} ở lần 3. & PASS, 13 chu kỳ, 1213 checks \\ \hline
 {\scriptsize\texttt{BRANCH\_\allowbreak BEQ\_\allowbreak BACKWARD\_\allowbreak TAKEN}} & Kiểm tra \texttt{BEQ} nhảy lùi với offset âm khi $Z=1$. & PASS, 7 chu kỳ, 689 checks \\ \hline
-{\scriptsize\texttt{INTEG\_\allowbreak BOOK\_\allowbreak NOT\_\allowbreak TAKEN}} & Chạy chương trình tích hợp 7 lệnh theo mẫu giáo trình với nhánh \texttt{BEQ} not-taken. & PASS, 11 chu kỳ, 1047 checks \\ \hline
+{\scriptsize\texttt{INTEG\_\allowbreak BOOK\_\allowbreak NOT\_\allowbreak TAKEN}} & Chạy chương trình tích hợp đủ 7 loại lệnh theo mẫu giáo trình với nhánh \texttt{BEQ} not-taken. & PASS, 11 chu kỳ, 1047 checks \\ \hline
 {\scriptsize\texttt{INTEG\_\allowbreak DATA\_\allowbreak FLOW}} & Kiểm tra luồng dữ liệu RAW tính tổng mảng 6 phần tử và tự so sánh kết quả. & PASS, 18 chu kỳ, 1675 checks \\ \hline
-{\scriptsize\texttt{RANDOM\_1}, \texttt{RANDOM\_2}, \texttt{RANDOM\_3}} & Kiểm thử ngẫu nhiên có ràng buộc bằng bộ sinh LCG với 3 seed (\texttt{0x12345678}, \texttt{0x0BADCAFE}, \texttt{0xDEADBEEF}), mỗi test sinh 48 lệnh gồm ALU, \texttt{LDR/STR} và \texttt{BEQ}. & PASS\newline Seed 1: 49 chu kỳ, 4395 checks\newline Seed 2: 49 chu kỳ, 4387 checks\newline Seed 3: 49 chu kỳ, 4393 checks \\ \hline
+{\scriptsize\texttt{RANDOM\_1}, \texttt{RANDOM\_2}, \texttt{RANDOM\_3}} & Kiểm thử ngẫu nhiên có ràng buộc bằng bộ sinh đồng dư tuyến tính (Linear Congruential Generator, LCG) với 3 seed (\texttt{0x12345678}, \texttt{0x0BADCAFE}, \texttt{0xDEADBEEF}), mỗi test sinh 48 lệnh gồm ALU, \texttt{LDR/STR} và \texttt{BEQ}. & PASS\newline Seed 1: 49 chu kỳ, 4395 checks\newline Seed 2: 49 chu kỳ, 4387 checks\newline Seed 3: 49 chu kỳ, 4393 checks \\ \hline
 {\scriptsize\texttt{RESET\_\allowbreak MID\_\allowbreak RETAIN}} & Kiểm tra reset giữa chừng (\texttt{reinit=0}) đưa \texttt{PC=0} trong khi thanh ghi và DMEM giữ giá trị cũ. & PASS, 11 chu kỳ, 1049 checks \\ \hline
 {\scriptsize\texttt{RESET\_\allowbreak FLAGS\_\allowbreak CLEAR}} & Xác nhận xung \texttt{reset} xóa cờ \texttt{Z} về 0 trước khi chạy lại từ \texttt{PC=0}. & PASS, 10 chu kỳ, 955 checks \\ \hline
 \end{longtable}
@@ -122,7 +122,7 @@ Bộ kiểm chứng gồm 24 test case, chia làm hai nhóm. Nhóm 12 test bắt
 \section{Minh chứng mô phỏng tiêu biểu}
 
 \subsection{Nhóm ALU: \texttt{ADD\_SUB\_SIGNED\_BOUNDARY}}
-Bài test kiểm tra phép cộng, trừ số có dấu 32-bit tại các biên tràn \texttt{INT\_MIN}, \texttt{INT\_MAX} và cập nhật 4 cờ \texttt{NZCV} (xem hàng \texttt{ADD\_SUB\_SIGNED\_BOUNDARY} trong Bảng~\ref{tab:test_plan}).
+Test này kiểm thử phép cộng, trừ số có dấu 32-bit tại các biên tràn \texttt{INT\_MIN}, \texttt{INT\_MAX} và cập nhật 4 cờ \texttt{NZCV} (xem hàng \texttt{ADD\_SUB\_SIGNED\_BOUNDARY} trong Bảng~\ref{tab:test_plan}).
 
 \begin{lstlisting}[style=simlog]
 [SB ] PASS   ADD_SUB_SIGNED_BOUNDARY cyc=1 PC=00000000 ADDS R7, R1, R2
@@ -143,7 +143,7 @@ Trên waveform Hình~\ref{fig:wf_pass_add_sub_signed_boundary}, \texttt{PC} tăn
 \wavefig{images/wf_PASS_ADD_SUB_SIGNED_BOUNDARY.png}{Waveform ModelSim test \texttt{ADD\_SUB\_SIGNED\_BOUNDARY}}{fig:wf_pass_add_sub_signed_boundary}
 
 \subsection{Nhóm bộ nhớ: \texttt{MEM\_ST\_OVERWRITE\_READBACK}}
-Bài test kiểm tra lệnh \texttt{STR} ghi vào bộ nhớ dữ liệu, ghi đè ô nhớ có sẵn và đọc lại giá trị mới bằng \texttt{LDR} (xem hàng \texttt{MEM\_ST\_OVERWRITE\_READBACK} trong Bảng~\ref{tab:test_plan}).
+Test này kiểm thử lệnh \texttt{STR} ghi vào Data Memory, ghi đè ô nhớ có sẵn và đọc lại giá trị mới bằng \texttt{LDR} (xem hàng \texttt{MEM\_ST\_OVERWRITE\_READBACK} trong Bảng~\ref{tab:test_plan}).
 
 \begin{lstlisting}[style=simlog]
 [SB ] PASS   MEM_ST_OVERWRITE_READBACK cyc=1 PC=00000000 STR R1, [R0, #0]
@@ -160,12 +160,12 @@ Bài test kiểm tra lệnh \texttt{STR} ghi vào bộ nhớ dữ liệu, ghi đ
 [SB ] TEST MEM_ST_OVERWRITE_READBACK    : PASS  (cycles=15 checks=1413 errors=0)
 \end{lstlisting}
 
-Trên waveform Hình~\ref{fig:wf_pass_mem_st_overwrite_readback}, \texttt{PC} tăng từ \texttt{0x00000000} đến \texttt{0x00000038}, \texttt{MemWrite=1} ở chu kỳ 1--5 và 8--9 kèm \texttt{WriteData}, còn \texttt{MemtoReg=1} và \texttt{RegWrite=1} ở chu kỳ 6--7 và 10--14 để đọc giá trị mới sau khi ghi đè.
+Trên waveform Hình~\ref{fig:wf_pass_mem_st_overwrite_readback}, \texttt{PC} tăng từ \texttt{0x00000000} đến \texttt{0x00000038}, \texttt{MemWrite=1} ở chu kỳ 1--5 và 8--9 kèm \texttt{WriteData}, còn \texttt{MemtoReg=1} và \texttt{RegWrite=1} ở chu kỳ 6--7 (đọc giá trị ghi lần đầu) và 10--14 (đọc giá trị mới sau khi ghi đè ở chu kỳ 8--9).
 
 \wavefig{images/wf_PASS_MEM_ST_OVERWRITE_READBACK.png}{Waveform ModelSim test \texttt{MEM\_ST\_OVERWRITE\_READBACK}}{fig:wf_pass_mem_st_overwrite_readback}
 
 \subsection{Nhóm rẽ nhánh: \texttt{BRANCH\_BEQ\_TAKEN}}
-Bài test kiểm tra lệnh \texttt{BEQ} nhảy đúng khi $Z=1$ ở cả nhánh gần và nhánh xa, đảm bảo các lệnh bẫy nằm giữa không được thực thi (xem hàng \texttt{BRANCH\_BEQ\_TAKEN} trong Bảng~\ref{tab:test_plan}).
+Test này kiểm thử lệnh \texttt{BEQ} nhảy đúng khi $Z=1$ ở cả nhánh gần và nhánh xa, đảm bảo các lệnh bẫy nằm giữa không được thực thi (xem hàng \texttt{BRANCH\_BEQ\_TAKEN} trong Bảng~\ref{tab:test_plan}).
 
 \begin{lstlisting}[style=simlog]
 [SB ] PASS   BRANCH_BEQ_TAKEN cyc=1 PC=00000000 SUBS R4, R1, R2
@@ -182,7 +182,7 @@ Trên waveform Hình~\ref{fig:wf_pass_branch_beq_taken}, \texttt{Flags} giữ $Z
 \wavefig{images/wf_PASS_BRANCH_BEQ_TAKEN.png}{Waveform ModelSim test \texttt{BRANCH\_BEQ\_TAKEN}}{fig:wf_pass_branch_beq_taken}
 
 \subsection{Nhóm tích hợp: \texttt{INTEG\_BOOK\_TAKEN}}
-Bài test chạy chương trình tích hợp đủ 7 loại lệnh theo mẫu giáo trình với nhánh \texttt{BEQ} được thực hiện (xem hàng \texttt{INTEG\_BOOK\_TAKEN} trong Bảng~\ref{tab:test_plan}).
+Test này chạy chương trình tích hợp đủ 7 loại lệnh theo mẫu giáo trình với nhánh \texttt{BEQ} được thực hiện (xem hàng \texttt{INTEG\_BOOK\_TAKEN} trong Bảng~\ref{tab:test_plan}).
 
 \begin{lstlisting}[style=simlog]
 [SB ] PASS   INTEG_BOOK_TAKEN cyc=1 PC=00000000 ADD R1, R2, R3
