@@ -1,0 +1,323 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[utf8]{vietnam}
+\usepackage{mathptmx}
+\usetikzlibrary{positioning, calc, shapes.geometric, arrows.meta}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  data/.style={draw=black, solid, thick},
+  darr/.style={draw=black, solid, thick, -{Stealth[length=4.5pt, width=3pt]}},
+  ctrl/.style={draw=blue, dashed, thin},
+  carr/.style={draw=blue, dashed, thin, -{Stealth[length=4pt, width=2.6pt]}},
+  blk/.style={draw=black, fill=white, line width=0.8pt},
+  junc/.style={circle, fill=black, inner sep=1.3pt, outer sep=0pt},
+  cjunc/.style={circle, fill=blue, inner sep=1.3pt, outer sep=0pt},
+  sig/.style={font=\footnotesize\itshape, text=black},
+  csig/.style={font=\footnotesize\itshape, text=blue},
+  bus/.style={font=\footnotesize, text=black},
+  cbus/.style={font=\footnotesize, text=blue}
+]
+
+% Helper macro for bus-width slash on horizontal/vertical wires
+% #1 = coordinate, #2 = label text, #3 = label anchor/offset e.g. below=2pt
+\newcommand{\bus}[3]{%
+  \draw[thick] ($#1 + (-2.5pt,-2.5pt)$) -- ($#1 + (2.5pt,2.5pt)$);
+  \node[bus, #3] at #1 {#2};
+}
+\newcommand{\cbusmark}[3]{%
+  \draw[blue, thin] ($#1 + (-2.5pt,-2.5pt)$) -- ($#1 + (2.5pt,2.5pt)$);
+  \node[cbus, #3] at #1 {#2};
+}
+
+% =========================================================================
+% 1. PC Multiplexer (pcmux) and PC Register (pcreg)
+% =========================================================================
+\draw[blk] (1.0,5.0) -- (1.0,6.6) -- (1.7,6.32) -- (1.7,5.28) -- cycle;
+\node[anchor=west] at (1.06,6.2) {0};
+\node[anchor=west] at (1.06,5.4) {1};
+
+\draw[blk] (2.8,5.0) rectangle (4.2,6.6);
+\node at (3.5,5.8) {PC};
+% Clock triangle and reset on pcreg
+\draw (3.13,5.0) -- (3.25,5.22) -- (3.37,5.0);
+\draw[darr] (3.25,4.5) -- (3.25,5.0);
+\node[below] at (3.25,4.5) {\textit{clk}};
+\draw[darr] (3.85,4.5) -- (3.85,5.0);
+\node[below] at (3.85,4.5) {\textit{reset}};
+
+\draw[darr] (1.7,5.8) -- (2.8,5.8);
+\node[sig] at (2.25,6.05) {PCNext};
+\bus{(2.25,5.8)}{32}{below=2pt}
+
+% =========================================================================
+% 2. Instruction Memory (imem)
+% =========================================================================
+\draw[blk] (5.5,4.4) rectangle (7.9,7.2);
+\node[align=center] at (6.7,6.45) {Instruction\\Memory};
+\node[anchor=west] at (5.58,5.8) {A};
+\node[anchor=east] at (7.82,5.8) {RD};
+
+\draw[darr] (4.2,5.8) -- (5.5,5.8);
+\node[sig] at (4.85,6.05) {PC};
+\bus{(5.15,5.8)}{32}{below=2pt}
+\node[junc] at (4.5,5.8) {};
+
+% =========================================================================
+% 3. PC+4 and PC+8 Adders (pcadd1, pcadd2)
+% =========================================================================
+% pcadd1
+\draw[blk] (5.3,9.8) -- (5.3,9.3) -- (5.55,9.1) -- (5.3,8.9) -- (5.3,8.4)
+        -- (6.2,8.65) -- (6.2,9.55) -- cycle;
+\node at (5.88,9.1) {+};
+\draw[darr] (4.5,5.8) |- (5.3,9.45);
+\draw[darr] (4.9,8.75) -- (5.3,8.75);
+\node[left] at (4.9,8.75) {4};
+
+% pcadd2
+\draw[blk] (7.2,9.8) -- (7.2,9.3) -- (7.45,9.1) -- (7.2,8.9) -- (7.2,8.4)
+        -- (8.1,8.65) -- (8.1,9.55) -- cycle;
+\node at (7.78,9.1) {+};
+\draw[darr] (6.2,9.1) -- (6.5,9.1) |- (7.2,9.45);
+\node[junc] at (6.5,9.1) {};
+\draw[darr] (6.8,8.75) -- (7.2,8.75);
+\node[left] at (6.8,8.75) {4};
+
+% PCPlus4 feedback to pcmux (0)
+\draw[darr] (6.5,9.1) -- (6.5,10.2) -- (1.45,10.2) arc[start angle=0, end angle=180, radius=0.1] -- (0.6,10.2) -- (0.6,6.2) -- (1.0,6.2);
+\node[sig] at (3.6,10.44) {PCPlus4};
+\bus{(2.4,10.2)}{32}{below=2pt}
+
+% =========================================================================
+% 4. Register-Address Muxes (ra1mux, ra2mux) and Extend (ext)
+% =========================================================================
+% ra1mux
+\draw[blk] (11.0,6.5) -- (11.0,7.9) -- (11.7,7.62) -- (11.7,6.78) -- cycle;
+\node[anchor=west] at (11.06,7.55) {0};
+\node[anchor=west] at (11.06,6.85) {1};
+
+% ra2mux
+\draw[blk] (11.0,4.6) -- (11.0,6.0) -- (11.7,5.72) -- (11.7,4.88) -- cycle;
+\node[anchor=west] at (11.06,5.65) {0};
+\node[anchor=west] at (11.06,4.95) {1};
+
+% Extend
+\draw[blk] (10.6,1.2) rectangle (12.1,2.4);
+\node at (11.35,1.8) {Extend};
+
+% Instr distribution trunk at x = 8.6
+\draw[data] (7.9,5.8) -- (8.6,5.8);
+\node[sig] at (8.25,6.05) {Instr};
+\bus{(8.25,5.8)}{32}{below=2pt}
+\node[junc] at (8.6,5.8) {};
+
+% Instr slices to ra1mux, ra2mux, A3, Extend
+\draw[data] (8.6,1.8) -- (8.6,7.55);
+\node[junc] at (8.6,7.55) {};
+\draw[darr] (8.6,7.55) -- (11.0,7.55);
+\node[sig] at (9.45,7.78) {Instr[19:16]};
+\bus{(10.55,7.55)}{4}{above=2pt}
+\draw[darr] (10.45,6.85) -- (11.0,6.85);
+\node[left] at (10.45,6.85) {1111};
+
+\node[junc] at (8.6,5.65) {};
+\draw[darr] (8.6,5.65) -- (11.0,5.65);
+\node[sig] at (9.45,5.88) {Instr[3:0]};
+\bus{(10.55,5.65)}{4}{above=2pt}
+
+\node[junc] at (8.6,4.95) {};
+\draw[darr] (8.6,4.95) -- (11.0,4.95);
+\node[sig] at (9.75,5.18) {Instr[15:12]};
+\bus{(10.65,4.95)}{4}{below=2pt}
+
+% Tap Instr[15:12] to Register File A3
+\node[junc] at (9.1,4.95) {};
+\draw[darr] (9.1,4.95) |- (13.4,3.9);
+
+% Instr[23:0] to Extend
+\draw[darr] (8.6,1.8) -- (10.6,1.8);
+\node[sig] at (9.6,2.04) {Instr[23:0]};
+\bus{(9.6,1.8)}{24}{below=2pt}
+
+% =========================================================================
+% 5. Register File (u_rf)
+% =========================================================================
+\draw[blk] (13.4,3.1) rectangle (16.2,8.3);
+\node[align=center] at (14.8,5.7) {Register\\File};
+\node[anchor=west] at (13.48,7.9) {R15};
+\node[anchor=west] at (13.48,7.2) {A1};
+\node[anchor=west] at (13.48,5.3) {A2};
+\node[anchor=west] at (13.48,3.9) {A3};
+\node[anchor=west] at (13.48,3.4) {WD3};
+\node[anchor=north] at (14.8,8.22) {WE3};
+\node[anchor=east] at (16.12,6.7) {RD1};
+\node[anchor=east] at (16.12,5.2) {RD2};
+% Clock triangle on Register File
+\draw (14.68,3.1) -- (14.8,3.32) -- (14.92,3.1);
+\draw[darr] (14.8,2.6) -- (14.8,3.1);
+\node[below] at (14.8,2.6) {\textit{clk}};
+
+% PCPlus8 to R15
+\draw[darr] (8.1,9.1) -- (8.5,9.1) arc[start angle=180, end angle=0, radius=0.1] -- (13.1,9.1) |- (13.4,7.9);
+\node[sig] at (10.1,9.34) {PCPlus8};
+\bus{(10.1,9.1)}{32}{below=2pt}
+
+% RA1 and RA2
+\draw[darr] (11.7,7.2) -- (13.4,7.2);
+\node[sig] at (12.45,7.42) {RA1};
+\bus{(12.45,7.2)}{4}{below=2pt}
+
+\draw[darr] (11.7,5.3) -- (13.4,5.3);
+\node[sig] at (12.45,5.52) {RA2};
+\bus{(12.45,5.3)}{4}{below=2pt}
+
+% =========================================================================
+% 6. ALU Source Mux (srcbmux) and ALU (u_alu)
+% =========================================================================
+\draw[blk] (17.3,4.2) -- (17.3,5.6) -- (18.0,5.32) -- (18.0,4.48) -- cycle;
+\node[anchor=west] at (17.36,5.2) {0};
+\node[anchor=west] at (17.36,4.55) {1};
+
+\draw[blk] (19.0,7.4) -- (19.0,6.25) -- (19.4,5.9) -- (19.0,5.55) -- (19.0,4.4)
+        -- (20.5,4.95) -- (20.5,6.85) -- cycle;
+\node at (19.9,5.9) {ALU};
+
+% SrcA
+\draw[darr] (16.2,6.7) -- (19.0,6.7);
+\node[sig] at (17.1,6.94) {SrcA};
+\bus{(18.3,6.7)}{32}{below=2pt}
+
+% WriteData to srcbmux (0)
+\draw[darr] (16.2,5.2) -- (17.3,5.2);
+\node[junc] at (16.75,5.2) {};
+
+% ExtImm to srcbmux (1)
+\draw[darr] (12.1,1.8) -- (16.5,1.8) |- (17.3,4.55);
+\node[sig] at (14.4,2.04) {ExtImm};
+\bus{(15.7,1.8)}{32}{below=2pt}
+
+% SrcB
+\draw[darr] (18.0,4.9) -- (18.5,4.9) |- (19.0,5.1);
+\node[sig] at (18.4,5.34) {SrcB};
+\bus{(18.5,4.9)}{32}{below right=1pt}
+
+% =========================================================================
+% 7. Data Memory (dmem) and Result Mux (resmux)
+% =========================================================================
+\draw[blk] (21.8,4.0) rectangle (24.4,7.0);
+\node[align=center] at (23.1,5.65) {Data\\Memory};
+\node[anchor=west] at (21.88,5.6) {A};
+\node[anchor=west] at (21.88,4.6) {WD};
+\node[anchor=north] at (23.1,6.92) {WE};
+\node[anchor=east] at (24.32,5.0) {RD};
+% Clock triangle on Data Memory
+\draw (22.98,4.0) -- (23.1,4.22) -- (23.22,4.0);
+\draw[darr] (23.1,3.5) -- (23.1,4.0);
+\node[below] at (23.1,3.5) {\textit{clk}};
+
+% ALUResult to dmem A
+\draw[darr] (20.5,5.6) -- (21.8,5.6);
+\node[junc] at (21.15,5.6) {};
+\bus{(21.48,5.6)}{32}{below=2pt}
+
+% WriteData to dmem WD
+\draw[darr] (16.75,5.2) -- (16.75,4.65) arc[start angle=90, end angle=-90, radius=0.1] -- (16.75,3.3) -- (21.35,3.3) |- (21.8,4.6);
+\node[sig] at (19.0,3.54) {WriteData};
+\bus{(19.9,3.3)}{32}{below=2pt}
+
+% resmux
+\draw[blk] (25.6,4.5) -- (25.6,6.1) -- (26.3,5.82) -- (26.3,4.78) -- cycle;
+\node[anchor=west] at (25.66,5.65) {0};
+\node[anchor=west] at (25.66,5.0) {1};
+
+% ALUResult bypass to resmux (0)
+\draw[darr] (21.15,5.6) -- (21.15,3.4) arc[start angle=90, end angle=-90, radius=0.1] -- (21.15,2.4) -- (25.1,2.4) -- (25.1,4.9) arc[start angle=-90, end angle=90, radius=0.1] |- (25.6,5.65);
+\node[sig] at (23.1,2.64) {ALUResult};
+\bus{(23.1,2.4)}{32}{below=2pt}
+
+% ReadData to resmux (1)
+\draw[darr] (24.4,5.0) -- (25.6,5.0);
+\node[sig] at (25.0,5.24) {ReadData};
+\bus{(25.0,5.0)}{32}{below=2pt}
+
+% Result feedback to Register File WD3 and pcmux (1)
+\draw[data] (26.3,5.3) -- (26.9,5.3) -- (26.9,0.6) -- (13.0,0.6);
+\draw[darr] (13.0,0.6) -- (13.0,1.7) arc[start angle=-90, end angle=90, radius=0.1] |- (13.4,3.4);
+\node[junc] at (13.0,0.6) {};
+\draw[darr] (13.0,0.6) -- (0.2,0.6) |- (1.0,5.4);
+\node[sig] at (19.5,0.84) {Result};
+\bus{(26.9,2.8)}{32}{right=2pt}
+
+% =========================================================================
+% 8. Control Unit and Control Signals
+% =========================================================================
+\draw[blk] (11.0,11.4) rectangle (18.0,14.8);
+\node[align=center] at (14.5,13.1) {Control Unit};
+
+% Instruction inputs to Control Unit
+\draw[data] (8.6,7.55) -- (8.6,14.3);
+\draw[darr] (8.6,14.3) -- (11.0,14.3);
+\node[sig] at (9.35,14.52) {Instr[31:28]};
+\bus{(10.5,14.3)}{4}{above=2pt}
+
+\node[junc] at (8.6,13.5) {};
+\draw[darr] (8.6,13.5) -- (11.0,13.5);
+\node[sig] at (9.35,13.72) {Instr[27:26]};
+\bus{(10.5,13.5)}{2}{above=2pt}
+
+\node[junc] at (8.6,12.7) {};
+\draw[darr] (8.6,12.7) -- (11.0,12.7);
+\node[sig] at (9.35,12.92) {Instr[25:20]};
+\bus{(10.5,12.7)}{6}{above=2pt}
+
+\node[junc] at (8.6,11.9) {};
+\draw[darr] (8.6,11.9) -- (11.0,11.9);
+\node[sig] at (9.35,12.12) {Instr[15:12]};
+\bus{(10.5,11.9)}{4}{above=2pt}
+
+% ALUFlags feedback to Control Unit
+\draw[darr] (20.5,6.5) -- (20.9,6.5) -- (20.9,10.7) -- (10.3,10.7) |- (11.0,11.55);
+\node[sig, right] at (20.9,8.7) {ALUFlags};
+\bus{(20.9,8.0)}{4}{right=2pt}
+
+% Control outputs (blue dashed)
+% PCSrc -> pcmux
+\draw[carr] (18.0,14.3) -- (18.6,14.3) -- (18.6,15.2) -- (1.35,15.2) -- (1.35,6.46);
+\node[csig] at (9.5,15.42) {PCSrc};
+
+% MemtoReg -> resmux
+\draw[carr] (18.0,13.7) -- (25.95,13.7) -- (25.95,5.96);
+\node[csig] at (22.0,13.92) {MemtoReg};
+
+% MemWrite -> dmem WE
+\draw[carr] (18.0,13.1) -- (23.1,13.1) -- (23.1,7.0);
+\node[csig] at (20.8,13.32) {MemWrite};
+
+% ALUControl[1:0] -> ALU
+\draw[carr] (18.0,12.5) -- (19.75,12.5) -- (19.75,10.8) arc[start angle=90, end angle=-90, radius=0.1] -- (19.75,7.12);
+\node[csig, right] at (19.8,9.6) {ALUControl[1:0]};
+\cbusmark{(19.75,8.8)}{2}{right=2pt}
+
+% ALUSrc -> srcbmux
+\draw[carr] (17.65,11.4) -- (17.65,10.8) arc[start angle=90, end angle=-90, radius=0.1] -- (17.65,5.46);
+\node[csig, right] at (17.65,9.6) {ALUSrc};
+
+% RegWrite -> regfile WE3
+\draw[carr] (14.8,11.4) -- (14.8,10.8) arc[start angle=90, end angle=-90, radius=0.1] -- (14.8,8.3);
+\node[csig, right] at (14.8,9.6) {RegWrite};
+
+% ImmSrc[1:0] -> Extend
+\draw[carr] (12.55,11.4) -- (12.55,10.8) arc[start angle=90, end angle=-90, radius=0.1] -- (12.55,9.2) arc[start angle=90, end angle=-90, radius=0.1] -- (12.55,7.3) arc[start angle=90, end angle=-90, radius=0.1] -- (12.55,5.4) arc[start angle=90, end angle=-90, radius=0.1] -- (12.55,4.0) arc[start angle=90, end angle=-90, radius=0.1] -- (12.55,2.75) -- (11.35,2.75) -- (11.35,2.4);
+\node[csig, right] at (12.55,9.9) {ImmSrc[1:0]};
+\cbusmark{(12.55,4.5)}{2}{right=2pt}
+
+% RegSrc[1:0] -> ra1mux and ra2mux
+\draw[ctrl] (11.35,11.4) -- (11.35,10.8) arc[start angle=90, end angle=-90, radius=0.1] -- (11.35,9.2) arc[start angle=90, end angle=-90, radius=0.1] -- (11.35,8.4);
+\node[csig, left] at (11.35,9.9) {RegSrc[1:0]};
+\cbusmark{(11.35,10.25)}{2}{right=2pt}
+\node[cjunc] at (11.35,8.4) {};
+\draw[carr] (11.35,8.4) -- (11.35,7.76);
+\draw[carr] (11.35,8.4) -- (12.05,8.4) -- (12.05,7.3) arc[start angle=90, end angle=-90, radius=0.1] -- (12.05,5.4) arc[start angle=90, end angle=-90, radius=0.1] -- (12.05,4.35) -- (11.35,4.35) -- (11.35,4.74);
+
+\end{tikzpicture}
+\end{document}

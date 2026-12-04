@@ -1,0 +1,18 @@
+Bang ap dung mau cho datapath.tex:
+
+Khoi                           -> Style   | Mau (RGB)
+-------------------------------+----------+-------------------------
+Instruction Memory (imem)      -> blkmem  | memcol  (198, 230, 198) - xanh la nhat
+Data Memory (dmem)             -> blkmem  | memcol  (198, 230, 198) - xanh la nhat
+PC Register (pcreg)            -> blkreg  | regcol  (190, 215, 240) - xanh duong nhat
+Register File (u_rf)           -> blkreg  | regcol  (190, 215, 240) - xanh duong nhat
+PC+4 Adder (pcadd1)            -> blkalu  | alucol  (255, 224, 170) - cam vang nhat
+PC+8 Adder (pcadd2)            -> blkalu  | alucol  (255, 224, 170) - cam vang nhat
+ALU (u_alu)                    -> blkalu  | alucol  (255, 224, 170) - cam vang nhat
+PC Mux (pcmux)                 -> blkmux  | muxcol  (220, 205, 235) - tim nhat
+RA1 Mux (ra1mux)               -> blkmux  | muxcol  (220, 205, 235) - tim nhat
+RA2 Mux (ra2mux)               -> blkmux  | muxcol  (220, 205, 235) - tim nhat
+ALU SrcB Mux (srcbmux)         -> blkmux  | muxcol  (220, 205, 235) - tim nhat
+Result Mux (resmux)            -> blkmux  | muxcol  (220, 205, 235) - tim nhat
+Extend (ext)                   -> blkmisc | misccol (245, 212, 222) - hong nhat
+Control Unit                   -> blkctrl | ctrlcol (255, 248, 185) - vang nhat

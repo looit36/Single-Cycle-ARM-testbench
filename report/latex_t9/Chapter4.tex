@@ -30,7 +30,7 @@ Integration & 6 chương trình thực thi đủ 7 loại lệnh \\ \hline
 \section{Các ca FAIL: mutation test có minh chứng}
 
 \subsection{Mục đích sử dụng mutant}
-Một testbench luôn báo PASS chưa đủ để kết luận DUT đúng, vì có thể chính Scoreboard đã bỏ sót trường hợp sai. Nhóm tạo 7 mutant độc lập trong RTL thông qua các macro \texttt{BUG\_*} trong \texttt{rtl/arm.sv}, \texttt{rtl/datapath.sv} và \texttt{rtl/top.sv}. Mỗi lần biên dịch chỉ bật một macro để kiểm tra xem Scoreboard có phát hiện đúng sai lệch so với Reference Model hay không.
+Một testbench luôn báo PASS chưa đủ để kết luận DUT đúng, vì có thể chính Scoreboard đã bỏ sót trường hợp sai. Nhóm tạo 7 mutant độc lập trong RTL thông qua các macro \texttt{BUG\_*} trong \texttt{project/arm.sv}, \texttt{project/datapath.sv} và \texttt{project/top.sv}. Mỗi lần biên dịch chỉ bật một macro để kiểm tra xem Scoreboard có phát hiện đúng sai lệch so với Reference Model hay không.
 
 \subsection{Bảng tổng hợp kết quả 7 mutant}
 Tất cả 7/7 mutant đều bị phát hiện (\texttt{Detected = YES}) theo \texttt{results/mutation\_summary.txt}. Bảng~\ref{tab:mutation_summary} tóm tắt loại lỗi, test dùng để minh họa và tổng số dòng FAIL ghi nhận được.
@@ -58,7 +58,7 @@ Tất cả 7/7 mutant đều bị phát hiện (\texttt{Detected = YES}) theo \t
 \subsection{Hai ca FAIL có minh chứng log và waveform}
 Hai mutant dưới đây đại diện cho lỗi datapath (dữ liệu sai) và lỗi điều khiển (PC sai). Log đầy đủ của từng mutant nằm trong thư mục \texttt{results/\allowbreak mutants/}, bảng tổng hợp nằm trong \texttt{results/\allowbreak mutation\_\allowbreak summary.txt}.
 
-\textbf{\texttt{BUG\_SUB\_AS\_ADD} (test \texttt{ADD\_SUB\_ZERO}).} Trong module \texttt{alu} (\texttt{rtl/datapath.sv}), bộ cộng tính \texttt{a + b} thay vì bù hai theo \texttt{ALUControl[0]}, nên \texttt{SUB} chạy như \texttt{ADD}.
+\textbf{\texttt{BUG\_SUB\_AS\_ADD} (test \texttt{ADD\_SUB\_ZERO}).} Trong module \texttt{alu} (\texttt{project/datapath.sv}), bộ cộng tính \texttt{a + b} thay vì bù hai theo \texttt{ALUControl[0]}, nên \texttt{SUB} chạy như \texttt{ADD}.
 \begin{lstlisting}[style=simlog]
 [SB ] **FAIL** ADD_SUB_ZERO cyc=8 PC=0000001c  RegWrite.data : DUT=000000f0  EXPECTED=ffffff10
 ...
@@ -70,7 +70,7 @@ Trên Hình~\ref{fig:wf_BUG_SUB_AS_ADD}, \texttt{PC} và \texttt{ref\_pc} khớp
 
 \wavefig{images/wf_FAIL_BUG_SUB_AS_ADD.png}{Waveform khi bật \texttt{BUG\_SUB\_AS\_ADD} trên test \texttt{ADD\_SUB\_ZERO}}{fig:wf_BUG_SUB_AS_ADD}
 
-\textbf{\texttt{BUG\_BEQ\_INVERT} (test \texttt{BRANCH\_BEQ\_TAKEN}).} Trong module \texttt{condcheck} (\texttt{rtl/arm.sv}), điều kiện \texttt{EQ} bị đảo thành $\sim$\texttt{zero}, nên \texttt{BEQ} không nhảy khi $Z=1$.
+\textbf{\texttt{BUG\_BEQ\_INVERT} (test \texttt{BRANCH\_BEQ\_TAKEN}).} Trong module \texttt{condcheck} (\texttt{project/arm.sv}), điều kiện \texttt{EQ} bị đảo thành $\sim$\texttt{zero}, nên \texttt{BEQ} không nhảy khi $Z=1$.
 \begin{lstlisting}[style=simlog]
 [SB ] **FAIL** BRANCH_BEQ_TAKEN cyc=2 PC=00000004  NextPC : DUT=00000008  EXPECTED=0000000c
 ...
@@ -111,12 +111,12 @@ Mỗi mutant đều bị Scoreboard báo FAIL. Waveform tương ứng nằm tron
 Các ca lỗi trình bày ở mục trước đều là mutant được bật bằng macro \texttt{BUG\_*} nhằm chứng minh năng lực phát hiện lỗi của testbench. Khi gặp một ca FAIL trong log, nhóm áp dụng quy trình debug 4 bước:
 \begin{enumerate}
   \item \textbf{Đọc dòng FAIL đầu tiên trong log:} Ghi nhận tên test, số chu kỳ \texttt{cyc}, giá trị \texttt{PC}, tên trường lệch cùng hai giá trị \texttt{DUT} và \texttt{EXPECTED}.
-  \item \textbf{Xác định chu kỳ và trường lệch:} Đối chiếu tên trường với \texttt{tb/\allowbreak scoreboard.sv} và \texttt{tb/\allowbreak reference\_\allowbreak model.sv} để biết lỗi phát sinh ở mạch tổ hợp ngay chu kỳ hiện tại hay ở trạng thái lưu từ chu kỳ trước.
+  \item \textbf{Xác định chu kỳ và trường lệch:} Đối chiếu tên trường với \texttt{testbench/\allowbreak scoreboard.sv} và \texttt{testbench/\allowbreak reference\_\allowbreak model.sv} để biết lỗi phát sinh ở mạch tổ hợp ngay chu kỳ hiện tại hay ở trạng thái lưu từ chu kỳ trước.
   \item \textbf{Mở waveform đúng chu kỳ đó:} Kiểm tra \texttt{PC}, \texttt{/tb\_\allowbreak pkg::\allowbreak ref\_\allowbreak pc}, \texttt{Instr}, các tín hiệu điều khiển và bus dữ liệu tại chu kỳ vừa khoanh vùng.
   \item \textbf{Đối chiếu với RTL và sửa:} Truy ngược tín hiệu sai về khối RTL tạo ra nó, sửa logic sai rồi chạy lại bộ test để xác nhận PASS.
 \end{enumerate}
 
-\textbf{Ví dụ minh họa với \texttt{BUG\_BEQ\_INVERT}:} Dòng đầu tiên trong log báo \texttt{cyc=2 PC=00000004 NextPC : DUT=00000008 EXPECTED=0000000c}. Theo \texttt{scoreboard.sv}, \texttt{NextPC} được kiểm tra ở cuối chu kỳ thực thi lệnh tại \texttt{PC=00000004}. Mở waveform Hình~\ref{fig:wf_BUG_BEQ_INVERT} tại \texttt{cyc=2}, ta thấy \texttt{Instr=0a000000} (\texttt{BEQ}) và \texttt{Flags=0110} (bit $Z=1$), nhưng \texttt{PCSrc} lại giữ mức \texttt{0}. Truy ngược chuỗi điều khiển \texttt{PCSrc = PCS \& CondEx} trong \texttt{rtl/arm.sv}, ta phát hiện nhánh \texttt{4'b0000} trong module \texttt{condcheck} viết nhầm \texttt{CondEx = }$\sim$\texttt{zero} và sửa lại thành \texttt{CondEx = zero}.
+\textbf{Ví dụ minh họa với \texttt{BUG\_BEQ\_INVERT}:} Dòng đầu tiên trong log báo \texttt{cyc=2 PC=00000004 NextPC : DUT=00000008 EXPECTED=0000000c}. Theo \texttt{scoreboard.sv}, \texttt{NextPC} được kiểm tra ở cuối chu kỳ thực thi lệnh tại \texttt{PC=00000004}. Mở waveform Hình~\ref{fig:wf_BUG_BEQ_INVERT} tại \texttt{cyc=2}, ta thấy \texttt{Instr=0a000000} (\texttt{BEQ}) và \texttt{Flags=0110} (bit $Z=1$), nhưng \texttt{PCSrc} lại giữ mức \texttt{0}. Truy ngược chuỗi điều khiển \texttt{PCSrc = PCS \& CondEx} trong \texttt{project/arm.sv}, ta phát hiện nhánh \texttt{4'b0000} trong module \texttt{condcheck} viết nhầm \texttt{CondEx = }$\sim$\texttt{zero} và sửa lại thành \texttt{CondEx = zero}.
 
 % TODO: sinh vien them cac loi thuc te gap khi viet RTL/testbench neu co.
 

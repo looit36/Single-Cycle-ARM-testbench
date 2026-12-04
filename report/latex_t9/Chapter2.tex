@@ -14,71 +14,76 @@ Hình~\ref{fig:tbarch} mô tả kiến trúc và luồng dữ liệu của môi 
 
 \begin{figure}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
+\resizebox{0.97\textwidth}{!}{%
 \begin{tikzpicture}[
-  box/.style={draw, rounded corners, minimum width=2.8cm, minimum height=1.2cm, align=center, font=\small},
-  dut/.style={box, fill=blue!10},
-  outbox/.style={draw, rounded corners, fill=gray!8, minimum width=3.2cm, minimum height=0.9cm, align=center, font=\scriptsize},
+  box/.style={draw, rounded corners=3pt, minimum width=3.4cm, minimum height=1.5cm, align=center, font=\normalsize, line width=0.9pt},
+  tbk/.style={box, fill=green!12},
+  dut/.style={box, fill=blue!15},
+  chk/.style={box, fill=orange!18},
+  shr/.style={box, fill=purple!12},
+  outbox/.style={draw, rounded corners=3pt, fill=gray!10, minimum width=3.4cm, minimum height=1.0cm, align=center, font=\small},
   arr/.style={thick, ->, >=stealth},
-  lbl/.style={font=\scriptsize, align=center}
+  lbl/.style={font=\small, align=center, fill=white, inner sep=1.5pt},
+  num/.style={circle, fill=black, text=white, font=\small\bfseries, inner sep=1.6pt}
 ]
-  % Outer dashed box for tb_top
-  \draw[dashed, thick, rounded corners, draw=black!70] (-1.8, 1.55) rectangle (18.3, -8.35);
-  \node[anchor=west, font=\small] at (-1.55, 1.15) {\texttt{tb\_top} (bộ điều phối \texttt{@negedge clk})};
+  \draw[dashed, thick, rounded corners=6pt, draw=black!70] (-2.0,2.0) rectangle (14.0,-9.1);
+  \node[anchor=north west, font=\normalsize\bfseries] at (-1.8,1.9) {\texttt{tb\_top}};
 
-  % Top row
-  \node[box] (test) at (0, -0.2) {Test cases\\{\scriptsize\texttt{tests/*/*.svh}}};
-  \node[box, minimum width=3.2cm] (pkg) at (5.0, -0.2) {\texttt{tb\_pkg}\\{\scriptsize\texttt{cur\_prog}, \texttt{cur\_init\_*},}\\{\scriptsize\texttt{mon\_txn}, \texttt{exp\_txn}}};
-  \node[box] (drv) at (10.3, -0.2) {Driver};
-  \node[dut] (dut) at (16.4, -0.2) {CPU (DUT)\\{\scriptsize\texttt{top dut}}};
-
-  % Middle row
-  \node[box] (ref) at (5.0, -3.7) {Reference\\Model};
-  \node[box] (mon) at (16.4, -3.7) {Monitor};
-
-  % Bottom row
-  \node[box] (cov) at (5.0, -7.2) {Coverage};
-  \node[box] (sb)  at (11.5, -7.2) {Scoreboard};
-
-  % Outputs outside tb_top
-  \node[outbox] (outcov) at (5.0, -9.5) {\texttt{coverage\_summary.txt}};
-  \node[outbox] (outsb)  at (11.5, -9.5) {\texttt{PASS/FAIL},\\\texttt{test\_summary.txt}};
-
-  % Arrows
-  \draw[arr] (test) -- node[lbl, above] {\texttt{load\_test(id)}} (pkg);
-  \draw[arr] (pkg) -- node[lbl, above] {\texttt{cur\_prog},\\\texttt{cur\_init\_*}} (drv);
-  \draw[arr] (drv) -- node[lbl, above] {\texttt{clk}, \texttt{reset},\\nạp IMEM,\\RF, DMEM} (dut);
-
-  \draw[arr] (pkg) -- node[lbl, left] {\texttt{cur\_prog},\\\texttt{cur\_init\_*}} (ref);
-  \draw[arr] (dut) -- node[lbl, left] {\texttt{PC}, \texttt{Instr}, \texttt{RegWrite},\\\texttt{Result}, \texttt{MemWrite},\\\texttt{DataAdr}, \dots} (mon);
-
-  \draw[arr] (ref) -- node[lbl, left] {\texttt{exp\_*}} (cov);
-
-  % Reference Model -> Scoreboard (orthogonal, no crossing)
-  \draw[arr] (ref.east) -- (11.5, -3.7) node[lbl, above, pos=0.45] {\texttt{exp\_txn}, \texttt{ref\_regs}, \texttt{ref\_mem}} -- (sb.north);
-
-  % Monitor -> Scoreboard (orthogonal, no crossing)
-  \draw[arr] (mon.south) |- (sb.east) node[lbl, left, pos=0.25] {\texttt{mon\_txn},\\\texttt{mon\_regs},\\\texttt{mon\_mem}};
-
+  % Row 1
+  \node[tbk] (test) at (0,0)   {Test cases\\{\small\texttt{testbench/tests/*/*.svh}}};
+  \node[shr] (pkg)  at (6,0)   {\texttt{tb\_pkg}\\{\small biến dùng chung}};
+  \node[tbk] (drv)  at (12,0)  {Driver};
+  % Row 2
+  \node[dut] (dut)  at (12,-3.1) {CPU (DUT)\\{\small\texttt{top dut}}};
+  \node[tbk] (ref)  at (6,-3.1)  {Reference\\Model};
+  % Row 3
+  \node[chk] (sb)   at (6,-6.2)  {Scoreboard};
+  \node[tbk] (mon)  at (12,-6.2) {Monitor};
+  \node[chk] (cov)  at (0,-3.1)  {Coverage};
   % Outputs
-  \draw[arr] (cov) -- (outcov);
-  \draw[arr] (sb)  -- (outsb);
+  \node[outbox] (outcov) at (0,-6.2)  {\texttt{coverage\_}\\\texttt{summary.txt}};
+  \node[outbox] (outsb)  at (6,-8.3)  {\texttt{PASS/FAIL},\\\texttt{test\_summary.txt}};
+
+  \draw[arr] (test) -- node[lbl] {\texttt{load\_test}} (pkg);
+  \draw[arr] (pkg)  -- node[lbl] {\texttt{cur\_prog},\\\texttt{cur\_init\_*}} (drv);
+  \draw[arr] (pkg)  -- node[lbl, right] {\texttt{cur\_prog},\\\texttt{cur\_init\_*}} (ref);
+  \draw[arr] (drv)  -- node[lbl, right] {\texttt{clk}, \texttt{reset},\\nạp IMEM,\\RF, DMEM} (dut);
+  \draw[arr] (dut)  -- node[lbl, right] {\texttt{PC}, \texttt{Instr},\\\texttt{RegWrite}, \dots} (mon);
+  \draw[arr] (mon)  -- node[lbl] {\texttt{mon\_*}} (sb);
+  \draw[arr] (ref)  -- node[lbl, right] {\texttt{exp\_*},\\\texttt{ref\_*}} (sb);
+  \draw[arr] (ref)  -- node[lbl] {\texttt{exp\_*}} (cov);
+  \draw[arr] (cov)  -- (outcov);
+  \draw[arr] (sb)   -- (outsb);
+
+  \node[num] at (mon.north east) {1};
+  \node[num] at (ref.north east) {2};
+  \node[num] at (sb.north east)  {3};
+  \node[num] at (ref.south east) {4};
+  \node[num] at (cov.north east) {5};
 \end{tikzpicture}%
 }
-\caption{Kiến trúc môi trường kiểm chứng Driver--Monitor--Reference Model--Scoreboard}
+
+\medskip
+{\small
+\begin{tabular}{@{}cl@{\qquad}cl@{}}
+\textbf{1} & \texttt{u\_mon.sample()} & \textbf{4} & \texttt{u\_ref.commit()} \\
+\textbf{2} & \texttt{u\_ref.predict()} & \textbf{5} & \texttt{u\_cov.sample()} \\
+\textbf{3} & \texttt{u\_sb.check()} & & \\
+\end{tabular}\par}
+\caption{Kiến trúc môi trường kiểm chứng. Số 1--5 là thứ tự các lệnh gọi trong mỗi chu kỳ \texttt{@negedge clk}}
 \label{fig:tbarch}
 \end{figure}
 
-Toàn bộ các khối kiểm chứng và DUT nằm trong module \texttt{tb\_top}, nơi bộ điều phối chạy ở cạnh xuống \texttt{@negedge clk}. Khi bắt đầu một test, \texttt{tb\_top} gọi \texttt{load\_test(id)} để nạp chương trình và dữ liệu khởi tạo từ các file \texttt{tests/*/*.svh} vào gói dùng chung \texttt{tb\_pkg}. Từ \texttt{tb\_pkg}, cùng một bộ dữ liệu \texttt{cur\_prog} và \texttt{cur\_init\_*} được cấp đồng thời cho hai nhánh độc lập: Driver nạp vào DUT qua đường back-door kèm xung \texttt{clk}, \texttt{reset}, còn Reference Model tự giữ bản sao riêng mà không đọc bất kỳ tín hiệu nào từ DUT. Trong mỗi chu kỳ, Monitor ghi nhận trạng thái DUT thành \texttt{mon\_txn}, \texttt{mon\_regs}, \texttt{mon\_mem} rồi đưa vào Scoreboard để so sánh với \texttt{exp\_txn}, \texttt{ref\_regs}, \texttt{ref\_mem} của Reference Model. Sau bước so sánh, Coverage đọc các biến \texttt{exp\_*} từ Reference Model để thống kê độ phủ và xuất ra \texttt{coverage\_summary.txt}, còn Scoreboard xuất kết quả \texttt{PASS/FAIL} và \texttt{test\_summary.txt}.
+Toàn bộ các khối kiểm chứng và DUT nằm trong module \texttt{tb\_top}, nơi bộ điều phối chạy ở cạnh xuống \texttt{@negedge clk}. Khi bắt đầu một test, \texttt{tb\_top} gọi \texttt{load\_test(id)} để nạp chương trình và dữ liệu khởi tạo từ các file \texttt{testbench/tests/*/*.svh} vào gói dùng chung \texttt{tb\_pkg}. Từ \texttt{tb\_pkg}, cùng một bộ dữ liệu \texttt{cur\_prog} và \texttt{cur\_init\_*} được cấp đồng thời cho hai nhánh độc lập: Driver nạp vào DUT qua đường back-door kèm xung \texttt{clk}, \texttt{reset}, còn Reference Model tự giữ bản sao riêng mà không đọc bất kỳ tín hiệu nào từ DUT. Trong mỗi chu kỳ, Monitor ghi nhận trạng thái DUT thành \texttt{mon\_txn}, \texttt{mon\_regs}, \texttt{mon\_mem} rồi đưa vào Scoreboard để so sánh với \texttt{exp\_txn}, \texttt{ref\_regs}, \texttt{ref\_mem} của Reference Model. Sau bước so sánh, Coverage đọc các biến \texttt{exp\_*} từ Reference Model để thống kê độ phủ và xuất ra \texttt{coverage\_summary.txt}, còn Scoreboard xuất kết quả \texttt{PASS/FAIL} và \texttt{test\_summary.txt}.
 \section{Từng khối làm gì}
-Mỗi khối là một module SystemVerilog riêng trong thư mục \texttt{tb/}; chúng trao đổi dữ liệu qua các biến dùng chung trong \texttt{tb\_pkg}.
+Mỗi khối là một module SystemVerilog riêng trong thư mục \texttt{testbench/}; chúng trao đổi dữ liệu qua các biến dùng chung trong \texttt{tb\_pkg}.
 \begin{itemize}
-  \item \textbf{Driver} (\texttt{tb/driver.sv}) là người ra đề và bấm đồng hồ: tạo \texttt{clk} (chu kỳ 10~ns) và \texttt{reset}, nạp chương trình vào \texttt{u\_imem.RAM}, nạp thanh ghi và bộ nhớ dữ liệu ban đầu qua đường back-door (ghi thẳng vào mảng \texttt{rf} và \texttt{RAM}). Nạp back-door giúp mỗi test chỉ cần vài lệnh, tập trung vào hành vi cần kiểm tra. Task chính là \texttt{run\_test(id)}, gồm \texttt{load\_imem()}, \texttt{reset\_pulse()}, \texttt{load\_regs\_mem()}.
-  \item \textbf{Monitor} (\texttt{tb/monitor.sv}) là camera quan sát: chỉ đọc, không can thiệp. Mỗi chu kỳ \texttt{sample()} chép các tín hiệu của DUT (\texttt{PC}, \texttt{Instr}, \texttt{RegWrite}, \texttt{MemWrite}, \texttt{DataAdr}, \texttt{WriteData}, \texttt{ReadData}, \texttt{Flags}, \texttt{PCNext}...) vào \texttt{mon\_txn}, còn \texttt{snapshot()} chụp toàn bộ thanh ghi và bộ nhớ vào \texttt{mon\_regs}, \texttt{mon\_mem}.
-  \item \textbf{Reference Model} (\texttt{tb/reference\_model.sv}) là đáp án mẫu: mô hình hành vi Instruction Set Architecture (ISA) của 7 lệnh, tự giữ \texttt{ref\_pc}, \texttt{ref\_flags}, \texttt{ref\_regs}, \texttt{ref\_mem}. Task \texttt{predict()} giải mã lệnh, tính kết quả ALU, địa chỉ bộ nhớ và PC kế tiếp thành \texttt{exp\_txn}, còn task \texttt{commit()} cập nhật trạng thái. Khối này không đọc bất kỳ tín hiệu nào của DUT nên khi DUT sai (tính sai ALU, nhảy sai đích), đáp án vẫn đúng theo đặc tả.
-  \item \textbf{Scoreboard} (\texttt{tb/scoreboard.sv}) là giám khảo: mỗi chu kỳ \texttt{check()} gọi \texttt{cmp()} so sánh gói quan sát với gói kỳ vọng theo các trường ở Bảng~\ref{tab:sb_fields}; \texttt{check\_final()} so sánh toàn bộ trạng thái sau lệnh dừng. Sai lệch được \texttt{report\_err()} in thành dòng \texttt{[SB ] **FAIL**} kèm tên trường, giá trị \texttt{DUT} và \texttt{EXPECTED}.
-  \item \textbf{Coverage} (\texttt{tb/coverage.sv}) là sổ theo dõi độ phủ: Scoreboard cho biết test đúng hay sai, còn Coverage đếm xem các test đã chạy đủ tình huống chưa. ModelSim Starter Edition không hỗ trợ \texttt{covergroup} nên khối này dùng bộ đếm tường minh, gọi sau \texttt{u\_sb.check()} và \texttt{u\_ref.commit()}. Năm nhóm được đếm: lệnh (7 loại, dạng toán hạng, bit \texttt{S}), rẽ nhánh (taken, not-taken, tiến, lùi), bộ nhớ (từ nhớ đã đọc/ghi, biên \texttt{0x00}/\texttt{0xFC}, ghi đè, đọc ngay sau ghi), toán hạng ALU (0, bằng nhau, \texttt{0xFFFFFFFF}, bit xen kẽ, carry, tràn) và tích hợp (chương trình đủ 7 lệnh, phụ thuộc Read After Write (RAW), reset giữa chừng). Kết quả ở Chương~4.
-  \item \textbf{Top và Package} (\texttt{tb/tb\_top.sv}, \texttt{tb/tb\_pkg.sv}): \texttt{tb\_top} nối DUT với 5 khối trên, điều phối mỗi chu kỳ ở \texttt{negedge clk}, đọc tham số \texttt{+TEST=}, \texttt{+QUIET} và đặt watchdog. \texttt{tb\_pkg} chứa kiểu giao dịch \texttt{txn\_t}, các biến dùng chung, mini-assembler (\texttt{I\_ADD}, \texttt{I\_LDR}, \texttt{I\_BEQ}...), bộ dịch ngược \texttt{disasm()} và 24 test.
+  \item \textbf{Driver} (\texttt{testbench/driver.sv}) là người ra đề và bấm đồng hồ: tạo \texttt{clk} (chu kỳ 10~ns) và \texttt{reset}, nạp chương trình vào \texttt{u\_imem.RAM}, nạp thanh ghi và bộ nhớ dữ liệu ban đầu qua đường back-door (ghi thẳng vào mảng \texttt{rf} và \texttt{RAM}). Nạp back-door giúp mỗi test chỉ cần vài lệnh, tập trung vào hành vi cần kiểm tra. Task chính là \texttt{run\_test(id)}, gồm \texttt{load\_imem()}, \texttt{reset\_pulse()}, \texttt{load\_regs\_mem()}.
+  \item \textbf{Monitor} (\texttt{testbench/monitor.sv}) là camera quan sát: chỉ đọc, không can thiệp. Mỗi chu kỳ \texttt{sample()} chép các tín hiệu của DUT (\texttt{PC}, \texttt{Instr}, \texttt{RegWrite}, \texttt{MemWrite}, \texttt{DataAdr}, \texttt{WriteData}, \texttt{ReadData}, \texttt{Flags}, \texttt{PCNext}...) vào \texttt{mon\_txn}, còn \texttt{snapshot()} chụp toàn bộ thanh ghi và bộ nhớ vào \texttt{mon\_regs}, \texttt{mon\_mem}.
+  \item \textbf{Reference Model} (\texttt{testbench/reference\_model.sv}) là đáp án mẫu: mô hình hành vi Instruction Set Architecture (ISA) của 7 lệnh, tự giữ \texttt{ref\_pc}, \texttt{ref\_flags}, \texttt{ref\_regs}, \texttt{ref\_mem}. Task \texttt{predict()} giải mã lệnh, tính kết quả ALU, địa chỉ bộ nhớ và PC kế tiếp thành \texttt{exp\_txn}, còn task \texttt{commit()} cập nhật trạng thái. Khối này không đọc bất kỳ tín hiệu nào của DUT nên khi DUT sai (tính sai ALU, nhảy sai đích), đáp án vẫn đúng theo đặc tả.
+  \item \textbf{Scoreboard} (\texttt{testbench/scoreboard.sv}) là giám khảo: mỗi chu kỳ \texttt{check()} gọi \texttt{cmp()} so sánh gói quan sát với gói kỳ vọng theo các trường ở Bảng~\ref{tab:sb_fields}; \texttt{check\_final()} so sánh toàn bộ trạng thái sau lệnh dừng. Sai lệch được \texttt{report\_err()} in thành dòng \texttt{[SB ] **FAIL**} kèm tên trường, giá trị \texttt{DUT} và \texttt{EXPECTED}.
+  \item \textbf{Coverage} (\texttt{testbench/coverage.sv}) là sổ theo dõi độ phủ: Scoreboard cho biết test đúng hay sai, còn Coverage đếm xem các test đã chạy đủ tình huống chưa. ModelSim Starter Edition không hỗ trợ \texttt{covergroup} nên khối này dùng bộ đếm tường minh, gọi sau \texttt{u\_sb.check()} và \texttt{u\_ref.commit()}. Năm nhóm được đếm: lệnh (7 loại, dạng toán hạng, bit \texttt{S}), rẽ nhánh (taken, not-taken, tiến, lùi), bộ nhớ (từ nhớ đã đọc/ghi, biên \texttt{0x00}/\texttt{0xFC}, ghi đè, đọc ngay sau ghi), toán hạng ALU (0, bằng nhau, \texttt{0xFFFFFFFF}, bit xen kẽ, carry, tràn) và tích hợp (chương trình đủ 7 lệnh, phụ thuộc Read After Write (RAW), reset giữa chừng). Kết quả ở Chương~4.
+  \item \textbf{Top và Package} (\texttt{testbench/tb\_top.sv}, \texttt{testbench/tb\_pkg.sv}): \texttt{tb\_top} nối DUT với 5 khối trên, điều phối mỗi chu kỳ ở \texttt{negedge clk}, đọc tham số \texttt{+TEST=}, \texttt{+QUIET} và đặt watchdog. \texttt{tb\_pkg} chứa kiểu giao dịch \texttt{txn\_t}, các biến dùng chung, mini-assembler (\texttt{I\_ADD}, \texttt{I\_LDR}, \texttt{I\_BEQ}...), bộ dịch ngược \texttt{disasm()} và 24 test.
 \end{itemize}
 
 Bảng~\ref{tab:sb_fields} liệt kê đầy đủ các trường mà Scoreboard kiểm tra ở mỗi chu kỳ trong \texttt{check()} và ở cuối test trong \texttt{check\_final()}.
@@ -175,19 +180,20 @@ Mọi phần tử nhớ của CPU (\texttt{PC}, thanh ghi, cờ, Data Memory) ch
 Một chu kỳ gồm 4 bước: (1) DUT thực thi bằng mạch tổ hợp sau \texttt{posedge clk}; (2) tại \texttt{negedge clk}, \texttt{u\_mon.sample()} ghi nhận trạng thái DUT; (3) \texttt{u\_ref.predict()} tính kết quả kỳ vọng và \texttt{u\_sb.check()} so sánh, in \texttt{[SB ] PASS} hoặc \texttt{[SB ] **FAIL**}; (4) \texttt{u\_ref.commit()} cập nhật trạng thái tham chiếu rồi \texttt{u\_cov.sample()} ghi độ phủ. Khi gặp lệnh dừng \texttt{HALT\_INSTR} (\texttt{32'hEAFFFFFE}), test kết thúc và \texttt{u\_sb.check\_final()} chạy.
 
 \section{Một test được định nghĩa và chạy thế nào}
-Các test nằm trong 7 nhóm \texttt{tests/*/*.svh} (test\_add\_sub, test\_logic, test\_memory, test\_branch, test\_integration, test\_random, test\_reset), mỗi test là một \texttt{task} dùng các task \texttt{t\_begin(name, req)} (đặt tên, mã yêu cầu, điền \texttt{HALT\_INSTR}), \texttt{set\_reg}, \texttt{set\_mem} (giá trị ban đầu), \texttt{emit(ins)} (chèn lệnh qua các hàm \texttt{I\_ADD}, \texttt{I\_SUBS}, \texttt{I\_LDR}, \texttt{I\_BEQ}...) và \texttt{patch\_beq}, \texttt{patch\_b} (tự tính độ dời nhảy).
+Các test nằm trong 7 nhóm \texttt{testbench/tests/*/*.svh} (test\_add\_sub, test\_logic, test\_memory, test\_branch, test\_integration, test\_random, test\_reset), mỗi test là một \texttt{task} dùng các task \texttt{t\_begin(name, req)} (đặt tên, mã yêu cầu, điền \texttt{HALT\_INSTR}), \texttt{set\_reg}, \texttt{set\_mem} (giá trị ban đầu), \texttt{emit(ins)} (chèn lệnh qua các hàm \texttt{I\_ADD}, \texttt{I\_SUBS}, \texttt{I\_LDR}, \texttt{I\_BEQ}...) và \texttt{patch\_beq}, \texttt{patch\_b} (tự tính độ dời nhảy).
 
 Ví dụ \texttt{BRANCH\_BEQ\_TAKEN}: nạp \texttt{R1 = R2 = 5}, \texttt{R3 = 7}. \texttt{SUBS R4, R1, R2} cho 0 và đặt $Z = 1$, nên \texttt{BEQ} thứ nhất nhảy qua một lệnh bẫy (\texttt{ADD R12, R12, \#1}). Lệnh \texttt{ADD} không có bit \texttt{S} nên $Z$ vẫn bằng 1 và \texttt{BEQ} thứ hai nhảy qua 4 lệnh bẫy nữa. Nếu phần cứng nhảy sai, lệnh bẫy làm \texttt{R12} khác 0 và Scoreboard báo lỗi.
 
 Lưu ý: đề minh họa \texttt{BEQ R6, R7}, nhưng \texttt{BEQ} của ARM chỉ kiểm tra cờ $Z$ (\texttt{cond = 4'b0000}). Vì vậy mọi test \texttt{BEQ} đặt một lệnh cập nhật cờ như \texttt{SUBS} (tương đương \texttt{CMP}) trước nó.
 
 \section{Mutation test và cách chạy lại mô phỏng}
-Testbench luôn báo \texttt{PASS} chưa chắc đã đúng, vì Scoreboard có thể bỏ sót lỗi. Nhóm chèn có chủ đích 7 lỗi (mutant) vào RTL bằng macro \texttt{BUG\_*}, bật bằng \texttt{+define+} qua biến môi trường \texttt{ARM\_DEFS}. \texttt{sim/run\_mutants.ps1} chạy lại 24 test cho từng mutant và ghi \texttt{results/mutation\_summary.txt}; cả 7/7 mutant bị phát hiện (Chương~4).
+Testbench luôn báo \texttt{PASS} chưa chắc đã đúng, vì Scoreboard có thể bỏ sót lỗi. Nhóm chèn có chủ đích 7 lỗi (mutant) vào RTL bằng macro \texttt{BUG\_*}, bật bằng \texttt{+define+} qua biến môi trường \texttt{ARM\_DEFS}. Script \texttt{run\_mutants.ps1} (trong thư mục phát triển) chạy lại 24 test cho từng mutant và ghi \texttt{results/mutation\_summary.txt}; cả 7/7 mutant bị phát hiện (Chương~4).
 
 Môi trường là ModelSim Intel FPGA Starter Edition 2020.1. Vì đề yêu cầu tương thích ModelSim 10.5b, testbench chỉ dùng \texttt{module}, \texttt{task}, \texttt{package}, \texttt{struct}, không dùng \texttt{covergroup}, \texttt{class} hay Universal Verification Methodology (UVM). Chạy toàn bộ 24 test, hoặc một nhóm (đặt \texttt{ARM\_PLUSARGS}):
 \begin{lstlisting}[style=simlog]
-cd ARM_Verification\sim
+cd CLASS_TKS3.TEAM3
 vsim -c -do run.do
 \end{lstlisting}
+Thư mục nộp gồm \texttt{project/} (mã nguồn RTL), \texttt{testbench/} (môi trường kiểm chứng và các test), \texttt{run.do} và file báo cáo; lệnh trên chạy trong thư mục chứa \texttt{run.do}.
 Để chạy riêng một nhóm test, đặt biến môi trường \texttt{set ARM\_PLUSARGS=+TEST=BRANCH} \emph{trước} lệnh \texttt{vsim}.
-Các file kết quả trong \texttt{results/}: \texttt{simulation.log} (log từng chu kỳ), \texttt{test\_summary.txt}, \texttt{coverage\_summary.txt}, \texttt{mutation\_summary.txt}, \texttt{mutants/} (log từng mutant), \texttt{waveforms/} và \texttt{waveforms\_modelsim/} (waveform chụp bằng \texttt{sim/capture\_waves.ps1}).
+Các file kết quả trong \texttt{results/}: \texttt{simulation.log} (log từng chu kỳ), \texttt{test\_summary.txt}, \texttt{coverage\_summary.txt}, \texttt{mutation\_summary.txt}, \texttt{mutants/} (log từng mutant), \texttt{waveforms/} và \texttt{waveforms\_modelsim/} (waveform chụp từ ModelSim).

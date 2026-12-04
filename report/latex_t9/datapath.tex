@@ -1,6 +1,12 @@
 \documentclass[tikz,border=6pt]{standalone}
 \usepackage[utf8]{vietnam}
 \usepackage{mathptmx}
+\definecolor{memcol}{RGB}{198,230,198}
+\definecolor{regcol}{RGB}{190,215,240}
+\definecolor{alucol}{RGB}{255,224,170}
+\definecolor{muxcol}{RGB}{220,205,235}
+\definecolor{misccol}{RGB}{245,212,222}
+\definecolor{ctrlcol}{RGB}{255,248,185}
 \usetikzlibrary{positioning, calc, shapes.geometric, arrows.meta}
 
 \begin{document}
@@ -11,6 +17,12 @@
   ctrl/.style={draw=blue, dashed, thin},
   carr/.style={draw=blue, dashed, thin, -{Stealth[length=4pt, width=2.6pt]}},
   blk/.style={draw=black, fill=white, line width=0.8pt},
+  blkmem/.style={blk, fill=memcol},
+  blkreg/.style={blk, fill=regcol},
+  blkalu/.style={blk, fill=alucol},
+  blkmux/.style={blk, fill=muxcol},
+  blkmisc/.style={blk, fill=misccol},
+  blkctrl/.style={blk, fill=ctrlcol},
   junc/.style={circle, fill=black, inner sep=1.3pt, outer sep=0pt},
   cjunc/.style={circle, fill=blue, inner sep=1.3pt, outer sep=0pt},
   sig/.style={font=\footnotesize\itshape, text=black},
@@ -33,11 +45,11 @@
 % =========================================================================
 % 1. PC Multiplexer (pcmux) and PC Register (pcreg)
 % =========================================================================
-\draw[blk] (1.0,5.0) -- (1.0,6.6) -- (1.7,6.32) -- (1.7,5.28) -- cycle;
+\draw[blkmux] (1.0,5.0) -- (1.0,6.6) -- (1.7,6.32) -- (1.7,5.28) -- cycle;
 \node[anchor=west] at (1.06,6.2) {0};
 \node[anchor=west] at (1.06,5.4) {1};
 
-\draw[blk] (2.8,5.0) rectangle (4.2,6.6);
+\draw[blkreg] (2.8,5.0) rectangle (4.2,6.6);
 \node at (3.5,5.8) {PC};
 % Clock triangle and reset on pcreg
 \draw (3.13,5.0) -- (3.25,5.22) -- (3.37,5.0);
@@ -53,7 +65,7 @@
 % =========================================================================
 % 2. Instruction Memory (imem)
 % =========================================================================
-\draw[blk] (5.5,4.4) rectangle (7.9,7.2);
+\draw[blkmem] (5.5,4.4) rectangle (7.9,7.2);
 \node[align=center] at (6.7,6.45) {Instruction\\Memory};
 \node[anchor=west] at (5.58,5.8) {A};
 \node[anchor=east] at (7.82,5.8) {RD};
@@ -67,7 +79,7 @@
 % 3. PC+4 and PC+8 Adders (pcadd1, pcadd2)
 % =========================================================================
 % pcadd1
-\draw[blk] (5.3,9.8) -- (5.3,9.3) -- (5.55,9.1) -- (5.3,8.9) -- (5.3,8.4)
+\draw[blkalu] (5.3,9.8) -- (5.3,9.3) -- (5.55,9.1) -- (5.3,8.9) -- (5.3,8.4)
         -- (6.2,8.65) -- (6.2,9.55) -- cycle;
 \node at (5.88,9.1) {+};
 \draw[darr] (4.5,5.8) |- (5.3,9.45);
@@ -75,7 +87,7 @@
 \node[left] at (4.9,8.75) {4};
 
 % pcadd2
-\draw[blk] (7.2,9.8) -- (7.2,9.3) -- (7.45,9.1) -- (7.2,8.9) -- (7.2,8.4)
+\draw[blkalu] (7.2,9.8) -- (7.2,9.3) -- (7.45,9.1) -- (7.2,8.9) -- (7.2,8.4)
         -- (8.1,8.65) -- (8.1,9.55) -- cycle;
 \node at (7.78,9.1) {+};
 \draw[darr] (6.2,9.1) -- (6.5,9.1) |- (7.2,9.45);
@@ -92,17 +104,17 @@
 % 4. Register-Address Muxes (ra1mux, ra2mux) and Extend (ext)
 % =========================================================================
 % ra1mux
-\draw[blk] (11.0,6.5) -- (11.0,7.9) -- (11.7,7.62) -- (11.7,6.78) -- cycle;
+\draw[blkmux] (11.0,6.5) -- (11.0,7.9) -- (11.7,7.62) -- (11.7,6.78) -- cycle;
 \node[anchor=west] at (11.06,7.55) {0};
 \node[anchor=west] at (11.06,6.85) {1};
 
 % ra2mux
-\draw[blk] (11.0,4.6) -- (11.0,6.0) -- (11.7,5.72) -- (11.7,4.88) -- cycle;
+\draw[blkmux] (11.0,4.6) -- (11.0,6.0) -- (11.7,5.72) -- (11.7,4.88) -- cycle;
 \node[anchor=west] at (11.06,5.65) {0};
 \node[anchor=west] at (11.06,4.95) {1};
 
 % Extend
-\draw[blk] (10.6,1.2) rectangle (12.1,2.4);
+\draw[blkmisc] (10.6,1.2) rectangle (12.1,2.4);
 \node at (11.35,1.8) {Extend};
 
 % Instr distribution trunk at x = 8.6
@@ -142,7 +154,7 @@
 % =========================================================================
 % 5. Register File (u_rf)
 % =========================================================================
-\draw[blk] (13.4,3.1) rectangle (16.2,8.3);
+\draw[blkreg] (13.4,3.1) rectangle (16.2,8.3);
 \node[align=center] at (14.8,5.7) {Register\\File};
 \node[anchor=west] at (13.48,7.9) {R15};
 \node[anchor=west] at (13.48,7.2) {A1};
@@ -174,11 +186,11 @@
 % =========================================================================
 % 6. ALU Source Mux (srcbmux) and ALU (u_alu)
 % =========================================================================
-\draw[blk] (17.3,4.2) -- (17.3,5.6) -- (18.0,5.32) -- (18.0,4.48) -- cycle;
+\draw[blkmux] (17.3,4.2) -- (17.3,5.6) -- (18.0,5.32) -- (18.0,4.48) -- cycle;
 \node[anchor=west] at (17.36,5.2) {0};
 \node[anchor=west] at (17.36,4.55) {1};
 
-\draw[blk] (19.0,7.4) -- (19.0,6.25) -- (19.4,5.9) -- (19.0,5.55) -- (19.0,4.4)
+\draw[blkalu] (19.0,7.4) -- (19.0,6.25) -- (19.4,5.9) -- (19.0,5.55) -- (19.0,4.4)
         -- (20.5,4.95) -- (20.5,6.85) -- cycle;
 \node at (19.9,5.9) {ALU};
 
@@ -204,7 +216,7 @@
 % =========================================================================
 % 7. Data Memory (dmem) and Result Mux (resmux)
 % =========================================================================
-\draw[blk] (21.8,4.0) rectangle (24.4,7.0);
+\draw[blkmem] (21.8,4.0) rectangle (24.4,7.0);
 \node[align=center] at (23.1,5.65) {Data\\Memory};
 \node[anchor=west] at (21.88,5.6) {A};
 \node[anchor=west] at (21.88,4.6) {WD};
@@ -226,7 +238,7 @@
 \bus{(19.9,3.3)}{32}{below=2pt}
 
 % resmux
-\draw[blk] (25.6,4.5) -- (25.6,6.1) -- (26.3,5.82) -- (26.3,4.78) -- cycle;
+\draw[blkmux] (25.6,4.5) -- (25.6,6.1) -- (26.3,5.82) -- (26.3,4.78) -- cycle;
 \node[anchor=west] at (25.66,5.65) {0};
 \node[anchor=west] at (25.66,5.0) {1};
 
@@ -251,7 +263,7 @@
 % =========================================================================
 % 8. Control Unit and Control Signals
 % =========================================================================
-\draw[blk] (11.0,11.4) rectangle (18.0,14.8);
+\draw[blkctrl] (11.0,11.4) rectangle (18.0,14.8);
 \node[align=center] at (14.5,13.1) {Control Unit};
 
 % Instruction inputs to Control Unit
